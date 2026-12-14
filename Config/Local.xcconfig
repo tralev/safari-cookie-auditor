@@ -1,0 +1,17 @@
+// Shared defaults. Put your team and identifier overrides in Developer.xcconfig.
+DEVELOPMENT_TEAM =
+AUDIT_BUNDLE_ID = com.tralev.SafariCookieAuditor
+AUDIT_APP_GROUP = group.com.tralev.SafariCookieAuditor
+
+MACOSX_DEPLOYMENT_TARGET = 15.0
+SWIFT_VERSION = 5.0
+CODE_SIGN_STYLE = Automatic
+REGISTER_APP_GROUPS = YES
+CODE_SIGN_IDENTITY = Apple Development
+ENABLE_HARDENED_RUNTIME = YES
+GENERATE_INFOPLIST_FILE = NO
+CURRENT_PROJECT_VERSION = 1
+MARKETING_VERSION = 0.1.0
+
+// Optional machine-local overrides (ignored by Git).
+#include? "Developer.xcconfig"

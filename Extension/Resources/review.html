@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Safari Cookie Auditor — Review</title><link rel="stylesheet" href="style.css"></head>
+<body><main>
+<header><div><p class="eyebrow">LOCAL · SAFARI</p><h1>Make room for the sites you use.</h1>
+<p>History is a usage estimate. Zero recorded visits can still mean an important login.</p></div><button id="scan">Scan cookies & history</button></header>
+<p id="status" role="status" aria-live="polite">Start with a scan to get this Safari profile’s key.</p>
+<p class="muted">Profile key: <code id="profile">not loaded</code> · <span id="scope">Current extension cookie store only.</span></p>
+<p class="muted">Grant access to all websites in Safari’s extension settings. Permission-filtered results, other profiles, private browsing and web apps may be outside this scan.</p>
+<section><h2>Trusted domains</h2><p>Select rows in Protected or Rarely visited below, then click <strong>Add selected sites to trusted</strong>. Their domains are saved here automatically.</p>
+<p class="muted">You can also edit this list directly, one domain per line. A trusted subdomain protects its whole site.</p>
+<textarea id="whitelist" rows="6" aria-label="Trusted domains" spellcheck="false"></textarea>
+<p id="settingsError" role="alert" hidden></p>
+<div class="actions"><button id="save">Save list edits</button><button id="discard" hidden>Discard edits &amp; reload</button><span class="muted">Saved locally; no cloud sync.</span></div></section>
+<section><div class="actions"><h2>Review sites</h2><label>Filter <input id="filter" type="search" placeholder="Domain"></label></div>
+<div class="actions"><label for="visitLimit">Protect sites with at least</label><input id="visitLimit" type="number" min="0" max="9007199254740991" step="1" value="5" aria-label="Visit limit" aria-describedby="visitLimitHelp"><span>recorded visits</span><button id="applyVisitLimit">Apply visit limit</button></div>
+<p id="visitLimitHelp" class="muted"></p>
+<p>Start with a high visit limit, select the sites you want to keep from Protected, and add them to Trusted. Then lower the limit and review the newly protected sites.</p>
+<p class="muted">Expand any of the three groups below. Domains are alphabetical within each group. Protected and Rarely visited use your current limit; Trusted stays separate. Each cookie shows its site’s recorded visits, not individual cookie usage.</p>
+<p id="summary" class="muted">No scan yet. Nothing is selected automatically.</p>
+<div class="actions"><button id="trustSelected" disabled>Add selected sites to trusted</button><button id="clear">Clear selection</button><button id="diagnose" disabled>Check selected cookie lookups</button></div>
+<div id="rows" aria-label="Cookie domain groups"></div>
+<label class="ack"><input id="ack" type="checkbox"> Before deleting: I checked the trusted list and selected the history database for this Safari profile.</label>
+<div class="actions"><button id="review" aria-describedby="reviewHelp" disabled>Review selected cookies for deletion</button></div><p id="reviewHelp" class="muted" role="status"></p></section>
+<section id="confirmation" hidden><h2>Confirm removal</h2><p id="planSummary"></p><ul id="planSites"></ul><ul id="planExcluded" aria-label="Known exclusions" hidden></ul>
+<p>Removal can sign you out and cannot be undone. Close tabs for selected sites to reduce cookie changes. Keep this review tab open until the result appears.</p>
+<button id="confirm" class="danger">Delete these cookies</button> <button id="cancel">Cancel</button></section>
+<section id="diagnostics" hidden><h2>Read-only lookup check</h2><p>No cookie values are collected. This check does not remove cookies.</p><ul id="diagnosticRows"></ul></section>
+<section id="results" hidden><h2>Cleanup results</h2><p id="resultSummary"></p><ul id="resultRows"></ul></section>
+<footer>Trusted domains and Protected sites cannot be deleted. Protected sites can still be selected to add them to Trusted. Changing the limit clears selections and pending deletion reviews. Cookies are removed only through Safari’s API. Cache and other website storage are outside this tool.</footer>
+</main><script src="review.js" type="module"></script></body></html>

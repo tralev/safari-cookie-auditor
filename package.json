@@ -1,0 +1,14 @@
+{
+  "name": "safari-cookie-auditor",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test Tests/*.test.js"
+  },
+  "description": "Local Safari cookie review and cleanup prototype for macOS",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/tralev/safari-cookie-auditor.git"
+  }
+}

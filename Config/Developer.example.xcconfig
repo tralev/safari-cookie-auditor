@@ -1,0 +1,5 @@
+// Copy this file to Developer.xcconfig (ignored by Git).
+// Select your Apple development team and identifiers provisioned for that team.
+DEVELOPMENT_TEAM =
+AUDIT_BUNDLE_ID = com.yourname.SafariCookieAuditor
+AUDIT_APP_GROUP = group.com.yourname.SafariCookieAuditor

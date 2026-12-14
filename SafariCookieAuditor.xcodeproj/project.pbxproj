@@ -1,0 +1,563 @@
+// !$*UTF8*$!
+{
+	"classes" = {
+	};
+	"objectVersion" = "56";
+	"archiveVersion" = "1";
+	"objects" = {
+		"FCD5D08891C263DB09E5022D" = {
+			"path" = "Config/Extension.entitlements";
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "text.plist.xml";
+			"sourceTree" = "<group>";
+		};
+		"0D6F74EE35B31DBEB78C3322" = {
+			"path" = "Host/HostWorkflow.swift";
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "sourcecode.swift";
+			"sourceTree" = "<group>";
+		};
+		"C45F26720B3284BD9B807151" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "69DC2EFD233B62AF1DCCB79C";
+			"settings" = {
+				"ATTRIBUTES" = ("CodeSignOnCopy", "RemoveHeadersOnCopy",);
+			};
+		};
+		"BE88810AFD975ADB8AE0F884" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "9A4D7A01F99D83579804DB51";
+		};
+		"CC0DC7EE2D54F8924A196A1B" = {
+			"baseConfigurationReference" = "C4010E759C0EC4D8C5569991";
+			"isa" = "XCBuildConfiguration";
+			"buildSettings" = {
+				"LD_RUNPATH_SEARCH_PATHS" = ("$(inherited)", "@executable_path/../Frameworks",);
+				"SWIFT_ACTIVE_COMPILATION_CONDITIONS" = "DEBUG";
+				"DEBUG_INFORMATION_FORMAT" = "dwarf";
+				"INFOPLIST_FILE" = "Config/Host-Info.plist";
+				"ENABLE_APP_SANDBOX" = "NO";
+				"SWIFT_OPTIMIZATION_LEVEL" = "-Onone";
+				"CODE_SIGN_ENTITLEMENTS" = "Config/Host.entitlements";
+				"PRODUCT_NAME" = "SafariCookieAuditor";
+				"OTHER_LDFLAGS" = ("$(inherited)", "-lsqlite3",);
+				"PRODUCT_BUNDLE_IDENTIFIER" = "$(AUDIT_BUNDLE_ID)";
+				"DEAD_CODE_STRIPPING" = "YES";
+			};
+			"name" = "Debug";
+		};
+		"B7840CE9AC94646A13D8FA60" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "0FB29E62BDB6008D0A0013B8";
+		};
+		"716489904BE40E46610C8774" = {
+			"isa" = "XCConfigurationList";
+			"defaultConfigurationIsVisible" = "0";
+			"defaultConfigurationName" = "Release";
+			"buildConfigurations" = ("E86F2AF7E837C7CFEB7216E6", "13729D2EB40827337DD26FD4",);
+		};
+		"53E94DBB470CE6D239AAD0D4" = {
+			"path" = "Extension/Resources/safari.js";
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "sourcecode.javascript";
+			"sourceTree" = "<group>";
+		};
+		"81F31879437340D5CD6ED968" = {
+			"path" = "SafariCookieAuditor.app";
+			"isa" = "PBXFileReference";
+			"explicitFileType" = "wrapper.application";
+			"sourceTree" = "BUILT_PRODUCTS_DIR";
+		};
+		"8D13BB730CB870A9B5B52EA6" = {
+			"path" = "Shared/HistorySnapshot.swift";
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "sourcecode.swift";
+			"sourceTree" = "<group>";
+		};
+		"5F7AEA588AA51CBBCD5C9469" = {
+			"path" = "Extension/Resources/review-view.js";
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "sourcecode.javascript";
+			"sourceTree" = "<group>";
+		};
+		"5A735656BE89C963BB7C7068" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "D5BD21952E63F9D804AEEF2D";
+		};
+		"CE5D57E006E806E03640B096" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "5F7AEA588AA51CBBCD5C9469";
+		};
+		"1D2CB06633EBDB6E81D8BF3F" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "D657913B713CE9A7B4D8438B";
+		};
+		"73EBF6644258C120893E685D" = {
+			"baseConfigurationReference" = "C4010E759C0EC4D8C5569991";
+			"isa" = "XCBuildConfiguration";
+			"buildSettings" = {
+				"CLANG_WARN_SUSPICIOUS_MOVE" = "YES";
+				"DEBUG_INFORMATION_FORMAT" = "dwarf";
+				"CLANG_ENABLE_OBJC_ARC" = "YES";
+				"GCC_WARN_UNDECLARED_SELECTOR" = "YES";
+				"CLANG_WARN__DUPLICATE_METHOD_MATCH" = "YES";
+				"CLANG_WARN_INFINITE_RECURSION" = "YES";
+				"DEAD_CODE_STRIPPING" = "YES";
+				"SDKROOT" = "macosx";
+				"ENABLE_TESTABILITY" = "YES";
+				"CLANG_WARN_BOOL_CONVERSION" = "YES";
+				"CLANG_WARN_UNREACHABLE_CODE" = "YES";
+				"ENABLE_STRICT_OBJC_MSGSEND" = "YES";
+				"CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING" = "YES";
+				"CLANG_WARN_STRICT_PROTOTYPES" = "YES";
+				"CLANG_WARN_ENUM_CONVERSION" = "YES";
+				"GCC_WARN_64_TO_32_BIT_CONVERSION" = "YES";
+				"CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER" = "YES";
+				"STRING_CATALOG_GENERATE_SYMBOLS" = "YES";
+				"GCC_WARN_UNINITIALIZED_AUTOS" = "YES";
+				"CLANG_WARN_EMPTY_BODY" = "YES";
+				"GCC_WARN_ABOUT_RETURN_TYPE" = "YES";
+				"CLANG_WARN_COMMA" = "YES";
+				"GCC_WARN_UNUSED_VARIABLE" = "YES";
+				"SWIFT_OPTIMIZATION_LEVEL" = "-Onone";
+				"CLANG_WARN_RANGE_LOOP_ANALYSIS" = "YES";
+				"CLANG_ENABLE_MODULES" = "YES";
+				"GCC_NO_COMMON_BLOCKS" = "YES";
+				"ENABLE_USER_SCRIPT_SANDBOXING" = "YES";
+				"CLANG_WARN_INT_CONVERSION" = "YES";
+				"ALWAYS_SEARCH_USER_PATHS" = "NO";
+				"COPY_PHASE_STRIP" = "NO";
+				"CLANG_WARN_CONSTANT_CONVERSION" = "YES";
+				"CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS" = "YES";
+				"ONLY_ACTIVE_ARCH" = "YES";
+				"CLANG_WARN_NON_LITERAL_NULL_CONVERSION" = "YES";
+				"GCC_WARN_UNUSED_FUNCTION" = "YES";
+				"SWIFT_ACTIVE_COMPILATION_CONDITIONS" = "DEBUG";
+				"CLANG_WARN_OBJC_LITERAL_CONVERSION" = "YES";
+				"CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF" = "YES";
+			};
+			"name" = "Debug";
+		};
+		"AFE4449ECB4CA31E89A373BC" = {
+			"path" = "Config/Extension-Info.plist";
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "text.plist.xml";
+			"sourceTree" = "<group>";
+		};
+		"328E19AFC730475E71169D02" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "B3C7F9BF920EF79A48C1717B";
+		};
+		"11432C31AD55B5A8D3747357" = {
+			"path" = "Extension/Resources/review.html";
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "text.html";
+			"sourceTree" = "<group>";
+		};
+		"D5BD21952E63F9D804AEEF2D" = {
+			"path" = "Extension/Resources/popup.html";
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "text.html";
+			"sourceTree" = "<group>";
+		};
+		"1964D58F16C13BA7EEC2F7EC" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "8D13BB730CB870A9B5B52EA6";
+		};
+		"2AC10509A2BB18ED00835CE5" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "62577AE56FB461EC537644F4";
+		};
+		"F26350DAFE3F19AABFD69AC4" = {
+			"isa" = "PBXTargetDependency";
+			"target" = "A148AD5E0608DCE6158BFF07";
+			"targetProxy" = "1241936D4DD3AAD68FE7BFBD";
+		};
+		"AC7B78E4B0EB0C4507369F80" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "71FB352D1F37B1C177885140";
+		};
+		"6F43ED1D2BAE7EF29D386E6B" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "A2B1DC21C9833DE81E573034";
+		};
+		"B3C7F9BF920EF79A48C1717B" = {
+			"path" = "Extension/Resources/cleanup.js";
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "sourcecode.javascript";
+			"sourceTree" = "<group>";
+		};
+		"F1AB7E5C04408EEF2EEF13B3" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "53E94DBB470CE6D239AAD0D4";
+		};
+		"5FF3B63757176E6FE76DB5FB" = {
+			"isa" = "PBXSourcesBuildPhase";
+			"buildActionMask" = "2147483647";
+			"files" = ("1D2CB06633EBDB6E81D8BF3F", "DFB6D11BDF5FDED0878B8DAD", "66ADD9510A5227A9EABB78F3", "AC7B78E4B0EB0C4507369F80", "DDAFC4F33FB6183CC5DD6F0A",);
+			"runOnlyForDeploymentPostprocessing" = "0";
+		};
+		"66ADD9510A5227A9EABB78F3" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "8D13BB730CB870A9B5B52EA6";
+		};
+		"0A3E27B8CA818264D75C8D81" = {
+			"isa" = "PBXGroup";
+			"name" = "Products";
+			"children" = ("81F31879437340D5CD6ED968", "69DC2EFD233B62AF1DCCB79C",);
+			"sourceTree" = "<group>";
+		};
+		"DFB6D11BDF5FDED0878B8DAD" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "786F39B31DA0502D5FE895F9";
+		};
+		"0A3D5CBAA7807C6D3C37FFFA" = {
+			"path" = "Extension/Resources/review-controller.js";
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "sourcecode.javascript";
+			"sourceTree" = "<group>";
+		};
+		"844AA96D56715AE57F3E84FC" = {
+			"path" = "Extension/Resources/manifest.json";
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "text.json";
+			"sourceTree" = "<group>";
+		};
+		"6BE886693E2AEAC776E4FF5A" = {
+			"path" = "Extension/Resources/review-machine.js";
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "sourcecode.javascript";
+			"sourceTree" = "<group>";
+		};
+		"A2B1DC21C9833DE81E573034" = {
+			"path" = "Extension/Resources/settings.js";
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "sourcecode.javascript";
+			"sourceTree" = "<group>";
+		};
+		"71FB352D1F37B1C177885140" = {
+			"path" = "Host/HistorySourcePreferences.swift";
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "sourcecode.swift";
+			"sourceTree" = "<group>";
+		};
+		"2AC83BC183677C78836A1AB1" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "6BE886693E2AEAC776E4FF5A";
+		};
+		"E86F2AF7E837C7CFEB7216E6" = {
+			"baseConfigurationReference" = "C4010E759C0EC4D8C5569991";
+			"isa" = "XCBuildConfiguration";
+			"buildSettings" = {
+				"LD_RUNPATH_SEARCH_PATHS" = ("$(inherited)", "@executable_path/../Frameworks", "@executable_path/../../../../Frameworks",);
+				"SWIFT_ACTIVE_COMPILATION_CONDITIONS" = "DEBUG";
+				"DEBUG_INFORMATION_FORMAT" = "dwarf";
+				"APPLICATION_EXTENSION_API_ONLY" = "YES";
+				"INFOPLIST_FILE" = "Config/Extension-Info.plist";
+				"SKIP_INSTALL" = "YES";
+				"ENABLE_APP_SANDBOX" = "YES";
+				"SWIFT_OPTIMIZATION_LEVEL" = "-Onone";
+				"CODE_SIGN_ENTITLEMENTS" = "Config/Extension.entitlements";
+				"PRODUCT_NAME" = "SafariCookieAuditorExtension";
+				"PRODUCT_BUNDLE_IDENTIFIER" = "$(AUDIT_BUNDLE_ID).Extension";
+				"DEAD_CODE_STRIPPING" = "YES";
+			};
+			"name" = "Debug";
+		};
+		"F766491E72E39EE5D123B2AE" = {
+			"isa" = "XCConfigurationList";
+			"defaultConfigurationIsVisible" = "0";
+			"defaultConfigurationName" = "Release";
+			"buildConfigurations" = ("73EBF6644258C120893E685D", "0B0C687DF8B6B8DC790B519C",);
+		};
+		"1241936D4DD3AAD68FE7BFBD" = {
+			"isa" = "PBXContainerItemProxy";
+			"containerPortal" = "244210E48437B6556980A702";
+			"remoteGlobalIDString" = "A148AD5E0608DCE6158BFF07";
+			"remoteInfo" = "SafariCookieAuditorExtension";
+			"proxyType" = "1";
+		};
+		"244210E48437B6556980A702" = {
+			"buildConfigurationList" = "F766491E72E39EE5D123B2AE";
+			"targets" = ("098A2FAE5D6CC599A6DA7DE2", "A148AD5E0608DCE6158BFF07",);
+			"developmentRegion" = "en";
+			"knownRegions" = ("en", "Base",);
+			"isa" = "PBXProject";
+			"compatibilityVersion" = "Xcode 14.0";
+			"productRefGroup" = "0A3E27B8CA818264D75C8D81";
+			"projectDirPath" = "";
+			"attributes" = {
+				"LastUpgradeCheck" = "2720";
+				"BuildIndependentTargetsInParallel" = "YES";
+				"TargetAttributes" = {
+					"A148AD5E0608DCE6158BFF07" = {
+						"SystemCapabilities" = {
+							"com.apple.ApplicationGroups.iOS" = {
+								"enabled" = "1";
+							};
+							"com.apple.Sandbox" = {
+								"enabled" = "1";
+							};
+						};
+						"ProvisioningStyle" = "Automatic";
+					};
+					"098A2FAE5D6CC599A6DA7DE2" = {
+						"SystemCapabilities" = {
+							"com.apple.ApplicationGroups.iOS" = {
+								"enabled" = "1";
+							};
+						};
+						"ProvisioningStyle" = "Automatic";
+					};
+				};
+			};
+			"hasScannedForEncodings" = "0";
+			"projectRoot" = "";
+			"mainGroup" = "4813494D137E1631BBA301D5";
+		};
+		"13729D2EB40827337DD26FD4" = {
+			"baseConfigurationReference" = "C4010E759C0EC4D8C5569991";
+			"isa" = "XCBuildConfiguration";
+			"buildSettings" = {
+				"LD_RUNPATH_SEARCH_PATHS" = ("$(inherited)", "@executable_path/../Frameworks", "@executable_path/../../../../Frameworks",);
+				"DEBUG_INFORMATION_FORMAT" = "dwarf-with-dsym";
+				"APPLICATION_EXTENSION_API_ONLY" = "YES";
+				"INFOPLIST_FILE" = "Config/Extension-Info.plist";
+				"SKIP_INSTALL" = "YES";
+				"ENABLE_APP_SANDBOX" = "YES";
+				"SWIFT_OPTIMIZATION_LEVEL" = "-O";
+				"CODE_SIGN_ENTITLEMENTS" = "Config/Extension.entitlements";
+				"PRODUCT_NAME" = "SafariCookieAuditorExtension";
+				"PRODUCT_BUNDLE_IDENTIFIER" = "$(AUDIT_BUNDLE_ID).Extension";
+				"DEAD_CODE_STRIPPING" = "YES";
+			};
+			"name" = "Release";
+		};
+		"C4010E759C0EC4D8C5569991" = {
+			"path" = "Config/Local.xcconfig";
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "text.xcconfig";
+			"sourceTree" = "<group>";
+		};
+		"5DB1D13E5CFB764A53010774" = {
+			"path" = "Extension/Resources/style.css";
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "text.css";
+			"sourceTree" = "<group>";
+		};
+		"8B1D1D5BAB95410AB842A31B" = {
+			"path" = "Extension/Resources/core.js";
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "sourcecode.javascript";
+			"sourceTree" = "<group>";
+		};
+		"9928831898E5B37631794639" = {
+			"path" = "Extension/SafariWebExtensionHandler.swift";
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "sourcecode.swift";
+			"sourceTree" = "<group>";
+		};
+		"DDAFC4F33FB6183CC5DD6F0A" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "0D6F74EE35B31DBEB78C3322";
+		};
+		"9A4D7A01F99D83579804DB51" = {
+			"path" = "Extension/Resources/public_suffix_list.dat";
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "text";
+			"sourceTree" = "<group>";
+		};
+		"FAC93325A178CD329E0EC7B6" = {
+			"path" = "Config/Host.entitlements";
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "text.plist.xml";
+			"sourceTree" = "<group>";
+		};
+		"E0150B6BB50B701D6F7D6619" = {
+			"isa" = "PBXSourcesBuildPhase";
+			"buildActionMask" = "2147483647";
+			"files" = ("704B6870FB678062B0E0C57D", "1964D58F16C13BA7EEC2F7EC",);
+			"runOnlyForDeploymentPostprocessing" = "0";
+		};
+		"BEA911950F9EAB4ED2686BE0" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "844AA96D56715AE57F3E84FC";
+		};
+		"818A9BA75946F2194347117E" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "11432C31AD55B5A8D3747357";
+		};
+		"704B6870FB678062B0E0C57D" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "9928831898E5B37631794639";
+		};
+		"A54A5D85521C41563325EEE9" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "2AAFD51453EFB94E4139FE46";
+		};
+		"0FB29E62BDB6008D0A0013B8" = {
+			"path" = "Extension/Resources/coordination.js";
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "sourcecode.javascript";
+			"sourceTree" = "<group>";
+		};
+		"A148AD5E0608DCE6158BFF07" = {
+			"productType" = "com.apple.product-type.app-extension";
+			"productReference" = "69DC2EFD233B62AF1DCCB79C";
+			"buildConfigurationList" = "716489904BE40E46610C8774";
+			"productName" = "SafariCookieAuditorExtension";
+			"isa" = "PBXNativeTarget";
+			"buildPhases" = ("E0150B6BB50B701D6F7D6619", "41D311A605520FC7B8B9A980",);
+			"dependencies" = ();
+			"name" = "SafariCookieAuditorExtension";
+			"buildRules" = ();
+		};
+		"270504CDC81D4AC792BE96F5" = {
+			"isa" = "XCConfigurationList";
+			"defaultConfigurationIsVisible" = "0";
+			"defaultConfigurationName" = "Release";
+			"buildConfigurations" = ("CC0DC7EE2D54F8924A196A1B", "A1B66532EC40E8AFC72F1ECF",);
+		};
+		"41D311A605520FC7B8B9A980" = {
+			"isa" = "PBXResourcesBuildPhase";
+			"buildActionMask" = "2147483647";
+			"files" = ("328E19AFC730475E71169D02", "1C3E0C7AAC598AD2438E8FAE", "BEA911950F9EAB4ED2686BE0", "5A735656BE89C963BB7C7068", "A54A5D85521C41563325EEE9", "BE88810AFD975ADB8AE0F884", "818A9BA75946F2194347117E", "2AC10509A2BB18ED00835CE5", "522A80E4E00A7092F6AE4D97", "B7840CE9AC94646A13D8FA60", "188294ECF0ECFB96B623DD77", "CE5D57E006E806E03640B096", "F1AB7E5C04408EEF2EEF13B3", "6F43ED1D2BAE7EF29D386E6B", "2AC83BC183677C78836A1AB1",);
+			"runOnlyForDeploymentPostprocessing" = "0";
+		};
+		"1C3E0C7AAC598AD2438E8FAE" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "8B1D1D5BAB95410AB842A31B";
+		};
+		"69DC2EFD233B62AF1DCCB79C" = {
+			"path" = "SafariCookieAuditorExtension.appex";
+			"isa" = "PBXFileReference";
+			"explicitFileType" = "wrapper.app-extension";
+			"sourceTree" = "BUILT_PRODUCTS_DIR";
+		};
+		"522A80E4E00A7092F6AE4D97" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "5DB1D13E5CFB764A53010774";
+		};
+		"2AAFD51453EFB94E4139FE46" = {
+			"path" = "Extension/Resources/popup.js";
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "sourcecode.javascript";
+			"sourceTree" = "<group>";
+		};
+		"D657913B713CE9A7B4D8438B" = {
+			"path" = "Host/SafariCookieAuditorApp.swift";
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "sourcecode.swift";
+			"sourceTree" = "<group>";
+		};
+		"0B0C687DF8B6B8DC790B519C" = {
+			"baseConfigurationReference" = "C4010E759C0EC4D8C5569991";
+			"isa" = "XCBuildConfiguration";
+			"buildSettings" = {
+				"CLANG_WARN_SUSPICIOUS_MOVE" = "YES";
+				"DEBUG_INFORMATION_FORMAT" = "dwarf-with-dsym";
+				"CLANG_ENABLE_OBJC_ARC" = "YES";
+				"GCC_WARN_UNDECLARED_SELECTOR" = "YES";
+				"CLANG_WARN__DUPLICATE_METHOD_MATCH" = "YES";
+				"SWIFT_COMPILATION_MODE" = "wholemodule";
+				"CLANG_WARN_INFINITE_RECURSION" = "YES";
+				"DEAD_CODE_STRIPPING" = "YES";
+				"SDKROOT" = "macosx";
+				"CLANG_WARN_BOOL_CONVERSION" = "YES";
+				"CLANG_WARN_UNREACHABLE_CODE" = "YES";
+				"ENABLE_STRICT_OBJC_MSGSEND" = "YES";
+				"CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING" = "YES";
+				"CLANG_WARN_STRICT_PROTOTYPES" = "YES";
+				"CLANG_WARN_ENUM_CONVERSION" = "YES";
+				"GCC_WARN_64_TO_32_BIT_CONVERSION" = "YES";
+				"CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER" = "YES";
+				"STRING_CATALOG_GENERATE_SYMBOLS" = "YES";
+				"GCC_WARN_UNINITIALIZED_AUTOS" = "YES";
+				"CLANG_WARN_EMPTY_BODY" = "YES";
+				"GCC_WARN_ABOUT_RETURN_TYPE" = "YES";
+				"CLANG_WARN_COMMA" = "YES";
+				"GCC_WARN_UNUSED_VARIABLE" = "YES";
+				"SWIFT_OPTIMIZATION_LEVEL" = "-O";
+				"CLANG_WARN_RANGE_LOOP_ANALYSIS" = "YES";
+				"CLANG_ENABLE_MODULES" = "YES";
+				"GCC_NO_COMMON_BLOCKS" = "YES";
+				"ENABLE_USER_SCRIPT_SANDBOXING" = "YES";
+				"CLANG_WARN_INT_CONVERSION" = "YES";
+				"ALWAYS_SEARCH_USER_PATHS" = "NO";
+				"COPY_PHASE_STRIP" = "NO";
+				"CLANG_WARN_CONSTANT_CONVERSION" = "YES";
+				"CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS" = "YES";
+				"CLANG_WARN_NON_LITERAL_NULL_CONVERSION" = "YES";
+				"GCC_WARN_UNUSED_FUNCTION" = "YES";
+				"CLANG_WARN_OBJC_LITERAL_CONVERSION" = "YES";
+				"CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF" = "YES";
+			};
+			"name" = "Release";
+		};
+		"3FF2798489C8294AE2FD449E" = {
+			"path" = "Config/Host-Info.plist";
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "text.plist.xml";
+			"sourceTree" = "<group>";
+		};
+		"4813494D137E1631BBA301D5" = {
+			"isa" = "PBXGroup";
+			"sourceTree" = "<group>";
+			"children" = ("D657913B713CE9A7B4D8438B", "786F39B31DA0502D5FE895F9", "8D13BB730CB870A9B5B52EA6", "9928831898E5B37631794639", "B3C7F9BF920EF79A48C1717B", "8B1D1D5BAB95410AB842A31B", "844AA96D56715AE57F3E84FC", "D5BD21952E63F9D804AEEF2D", "2AAFD51453EFB94E4139FE46", "9A4D7A01F99D83579804DB51", "11432C31AD55B5A8D3747357", "62577AE56FB461EC537644F4", "5DB1D13E5CFB764A53010774", "C4010E759C0EC4D8C5569991", "AFE4449ECB4CA31E89A373BC", "FCD5D08891C263DB09E5022D", "3FF2798489C8294AE2FD449E", "FAC93325A178CD329E0EC7B6", "0A3E27B8CA818264D75C8D81", "0FB29E62BDB6008D0A0013B8", "0A3D5CBAA7807C6D3C37FFFA", "5F7AEA588AA51CBBCD5C9469", "53E94DBB470CE6D239AAD0D4", "A2B1DC21C9833DE81E573034", "71FB352D1F37B1C177885140", "6BE886693E2AEAC776E4FF5A", "0D6F74EE35B31DBEB78C3322",);
+		};
+		"188294ECF0ECFB96B623DD77" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "0A3D5CBAA7807C6D3C37FFFA";
+		};
+		"8A1EED22144C3F04485A69EE" = {
+			"buildActionMask" = "2147483647";
+			"dstSubfolderSpec" = "13";
+			"isa" = "PBXCopyFilesBuildPhase";
+			"runOnlyForDeploymentPostprocessing" = "0";
+			"dstPath" = "";
+			"files" = ("C45F26720B3284BD9B807151",);
+			"name" = "Embed Foundation Extensions";
+		};
+		"62577AE56FB461EC537644F4" = {
+			"path" = "Extension/Resources/review.js";
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "sourcecode.javascript";
+			"sourceTree" = "<group>";
+		};
+		"098A2FAE5D6CC599A6DA7DE2" = {
+			"productType" = "com.apple.product-type.application";
+			"productReference" = "81F31879437340D5CD6ED968";
+			"buildConfigurationList" = "270504CDC81D4AC792BE96F5";
+			"productName" = "SafariCookieAuditor";
+			"isa" = "PBXNativeTarget";
+			"buildPhases" = ("5FF3B63757176E6FE76DB5FB", "8A1EED22144C3F04485A69EE",);
+			"dependencies" = ("F26350DAFE3F19AABFD69AC4",);
+			"name" = "SafariCookieAuditor";
+			"buildRules" = ();
+		};
+		"786F39B31DA0502D5FE895F9" = {
+			"path" = "Host/HistoryReader.swift";
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "sourcecode.swift";
+			"sourceTree" = "<group>";
+		};
+		"A1B66532EC40E8AFC72F1ECF" = {
+			"baseConfigurationReference" = "C4010E759C0EC4D8C5569991";
+			"isa" = "XCBuildConfiguration";
+			"buildSettings" = {
+				"DEAD_CODE_STRIPPING" = "YES";
+				"CODE_SIGN_ENTITLEMENTS" = "Config/Host.entitlements";
+				"DEBUG_INFORMATION_FORMAT" = "dwarf-with-dsym";
+				"ENABLE_APP_SANDBOX" = "NO";
+				"INFOPLIST_FILE" = "Config/Host-Info.plist";
+				"LD_RUNPATH_SEARCH_PATHS" = ("$(inherited)", "@executable_path/../Frameworks",);
+				"OTHER_LDFLAGS" = ("$(inherited)", "-lsqlite3",);
+				"PRODUCT_BUNDLE_IDENTIFIER" = "$(AUDIT_BUNDLE_ID)";
+				"SWIFT_OPTIMIZATION_LEVEL" = "-O";
+				"PRODUCT_NAME" = "SafariCookieAuditor";
+			};
+			"name" = "Release";
+		};
+	};
+	"rootObject" = "244210E48437B6556980A702";
+}

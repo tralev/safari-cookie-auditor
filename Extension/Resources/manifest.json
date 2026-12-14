@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "Safari Cookie Auditor",
+  "description": "Review Safari cookies using local history totals and a trusted-domain list.",
+  "version": "0.1.0",
+  "permissions": ["cookies", "storage", "nativeMessaging"],
+  "host_permissions": ["<all_urls>"],
+  "action": { "default_title": "Audit cookies", "default_popup": "popup.html" },
+  "content_security_policy": {"extension_pages": "script-src 'self'; object-src 'none'; connect-src 'self'"}
+}

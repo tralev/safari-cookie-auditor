@@ -1,0 +1,14 @@
+import {readFileSync} from "node:fs";
+import assert from "node:assert/strict";
+import {SafariGateway} from "../Extension/Resources/safari.js";
+const fixtures=JSON.parse(readFileSync(process.argv[2],"utf8"));
+const gatewayFor=reply=>new SafariGateway({runtime:{sendNativeMessage:async()=>reply}});
+const ready=await gatewayFor(fixtures.ready).history();
+assert.equal(ready.profileID,"default");assert.equal(ready.snapshot.hosts["www.example.co.uk"].visits,10);
+assert.equal(ready.snapshot.hosts["www.example.co.uk"].firstVisit,978_307_200_000);
+assert.equal((await gatewayFor(fixtures.failed).history({allowStale:true})).status,"failed");
+await assert.rejects(gatewayFor(fixtures.failed).history(),error=>error.profileID==="default");
+assert.equal((await gatewayFor(fixtures.stale).history({allowStale:true})).status,"stale");
+await assert.rejects(gatewayFor(fixtures.stale).history(),error=>error.profileID==="default" && error.code==="history-stale");
+await assert.rejects(gatewayFor(fixtures.mismatched).history(),error=>error.profileID===fixtures.mismatched.profileID);
+console.log("Swift-to-JavaScript native contract passed: ready, stale, failed publication, mismatched profile, dates and counts.");

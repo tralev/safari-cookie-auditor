@@ -1,0 +1,49 @@
+Safari Cookie Auditor prototype — validation
+
+State-machine implementation checks recorded 2026-12-13:
+- 86 JavaScript tests passed, including all 600 review-state/user-intent pairs
+  evaluated on reachable representative payloads.
+- Regression coverage for obsolete rows after cleanup, ambiguous skip messages,
+  stale results from a previous run, hidden save conflicts and expired approval.
+- 13 rendered browser checks passed with synthetic data, including three groups,
+  alphabetical order, shared bulk trust, focus/scroll, threshold regrouping,
+  exclusions, repair, Web Locks, diagnostics, expiry, reconciliation and conflicts.
+- Swift host workflow, SQLite/WAL reader, snapshot/publication, source preferences
+  and bounded storage tests passed.
+- Swift-generated native messaging fixtures passed the JavaScript adapter.
+- Two Python project-reference tests, JS syntax, Swift typechecks and plist lint
+  passed. The project synchronizer preserves signing/configuration/custom objects.
+- A locally signed arm64 Debug build passed strict/deep signature verification;
+  all bundled extension resources matched source. Native history publication and
+  the installed Safari extension's scan/reconciliation paths were exercised.
+
+Public-repository preparation, 2026-12-14:
+- The full automated suite passed again on the sanitized source: 86 JavaScript
+  tests, native tests/contracts, two project tests, typechecks and syntax checks.
+- A clean unsigned arm64 Debug build succeeded without a developer team override.
+- The existing application's source, tests and state-machine documentation are
+  included. Personal audit files, browsing history, cookie data, screenshots,
+  machine paths, Xcode user state and developer signing overrides are excluded.
+- Signing overrides belong in ignored Config/Developer.xcconfig; shared defaults
+  and a template are versioned. No developer certificate or profile is bundled.
+- Application code has an MIT license. The unchanged bundled Public Suffix List
+  retains its separate MPL-2.0 notice.
+
+Limits:
+- Automated failure timing, permission loss and cookie mutation tests use fakes;
+  they do not prove all real Safari/profile/private-store combinations.
+- History.db has a private schema. Site totals estimate recorded use, not cookie
+  use. Same-metadata cookie value changes are intentionally undetectable.
+- One manually bound profile summary is supported at a time.
+- Exact URL-target lookup remains mandatory. A cookie visible in broad inventory
+  but absent from URL-filtered lookup is skipped, not reported as deleted.
+- Pending mutations keep their locks while the page lives. Abrupt browser/process
+  termination cannot provide durable transactions or an undo operation.
+- The state model is runtime-enforced and tested, not a formal proof or static
+  JavaScript type system. The diagram shows the main path; code is authoritative.
+
+Commands:
+  npm test
+  zsh Scripts/test.sh
+  python3 -m http.server 8766 --bind 127.0.0.1
+  Open http://127.0.0.1:8766/Tests/view.html for the synthetic browser suite.
