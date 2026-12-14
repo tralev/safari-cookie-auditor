@@ -46,7 +46,7 @@ export class ReviewView {
     const deletionReady = !s.busy && !s.dirty && !s.limitDirty && s.scanReady;
     this.el("discard").hidden = !(s.dirty || s.limitDirty);
     this.el("ack").checked = s.ack;
-    this.text(this.el("reviewHelp"), s.busy ? "Working…" : s.dirty ? "Save or discard your trusted-list edits first."
+    this.text(this.el("reviewHelp"), s.auditNeedsRecovery ? "Open Activity to review and acknowledge interrupted removals before another deletion." : s.busy ? "Working…" : s.dirty ? "Save or discard your trusted-list edits first."
       : s.limitDirty ? "Apply or discard the visit limit first." : !s.settings ? "Repair the saved settings before selecting sites."
       : !s.scan ? "Load history and cookies before selecting sites." : !deletionReady ? "You can manage trust using the displayed evidence. A successful fresh scan is required before deletion."
       : actions.hasProtected ? "Your selection includes Protected sites. You can add them to Trusted. Deletion review requires only Rarely visited sites."

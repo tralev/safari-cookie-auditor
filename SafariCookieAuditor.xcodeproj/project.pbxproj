@@ -11,11 +11,22 @@
 			"lastKnownFileType" = "text.plist.xml";
 			"sourceTree" = "<group>";
 		};
-		"0D6F74EE35B31DBEB78C3322" = {
-			"path" = "Host/HostWorkflow.swift";
-			"isa" = "PBXFileReference";
-			"lastKnownFileType" = "sourcecode.swift";
-			"sourceTree" = "<group>";
+		"A1B66532EC40E8AFC72F1ECF" = {
+			"baseConfigurationReference" = "C4010E759C0EC4D8C5569991";
+			"isa" = "XCBuildConfiguration";
+			"buildSettings" = {
+				"DEAD_CODE_STRIPPING" = "YES";
+				"CODE_SIGN_ENTITLEMENTS" = "Config/Host.entitlements";
+				"DEBUG_INFORMATION_FORMAT" = "dwarf-with-dsym";
+				"ENABLE_APP_SANDBOX" = "YES";
+				"INFOPLIST_FILE" = "Config/Host-Info.plist";
+				"LD_RUNPATH_SEARCH_PATHS" = ("$(inherited)", "@executable_path/../Frameworks",);
+				"OTHER_LDFLAGS" = ("$(inherited)", "-lsqlite3",);
+				"PRODUCT_BUNDLE_IDENTIFIER" = "$(AUDIT_BUNDLE_ID)";
+				"SWIFT_OPTIMIZATION_LEVEL" = "-O";
+				"PRODUCT_NAME" = "SafariCookieAuditor";
+			};
+			"name" = "Release";
 		};
 		"C45F26720B3284BD9B807151" = {
 			"isa" = "PBXBuildFile";
@@ -32,17 +43,17 @@
 			"baseConfigurationReference" = "C4010E759C0EC4D8C5569991";
 			"isa" = "XCBuildConfiguration";
 			"buildSettings" = {
-				"LD_RUNPATH_SEARCH_PATHS" = ("$(inherited)", "@executable_path/../Frameworks",);
 				"SWIFT_ACTIVE_COMPILATION_CONDITIONS" = "DEBUG";
-				"DEBUG_INFORMATION_FORMAT" = "dwarf";
-				"INFOPLIST_FILE" = "Config/Host-Info.plist";
-				"ENABLE_APP_SANDBOX" = "NO";
-				"SWIFT_OPTIMIZATION_LEVEL" = "-Onone";
+				"DEAD_CODE_STRIPPING" = "YES";
 				"CODE_SIGN_ENTITLEMENTS" = "Config/Host.entitlements";
-				"PRODUCT_NAME" = "SafariCookieAuditor";
+				"DEBUG_INFORMATION_FORMAT" = "dwarf";
+				"ENABLE_APP_SANDBOX" = "YES";
+				"INFOPLIST_FILE" = "Config/Host-Info.plist";
+				"SWIFT_OPTIMIZATION_LEVEL" = "-Onone";
+				"LD_RUNPATH_SEARCH_PATHS" = ("$(inherited)", "@executable_path/../Frameworks",);
 				"OTHER_LDFLAGS" = ("$(inherited)", "-lsqlite3",);
 				"PRODUCT_BUNDLE_IDENTIFIER" = "$(AUDIT_BUNDLE_ID)";
-				"DEAD_CODE_STRIPPING" = "YES";
+				"PRODUCT_NAME" = "SafariCookieAuditor";
 			};
 			"name" = "Debug";
 		};
@@ -97,9 +108,8 @@
 			"isa" = "XCBuildConfiguration";
 			"buildSettings" = {
 				"CLANG_WARN_SUSPICIOUS_MOVE" = "YES";
-				"DEBUG_INFORMATION_FORMAT" = "dwarf";
+				"CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF" = "YES";
 				"CLANG_ENABLE_OBJC_ARC" = "YES";
-				"GCC_WARN_UNDECLARED_SELECTOR" = "YES";
 				"CLANG_WARN__DUPLICATE_METHOD_MATCH" = "YES";
 				"CLANG_WARN_INFINITE_RECURSION" = "YES";
 				"DEAD_CODE_STRIPPING" = "YES";
@@ -133,8 +143,9 @@
 				"CLANG_WARN_NON_LITERAL_NULL_CONVERSION" = "YES";
 				"GCC_WARN_UNUSED_FUNCTION" = "YES";
 				"SWIFT_ACTIVE_COMPILATION_CONDITIONS" = "DEBUG";
+				"DEBUG_INFORMATION_FORMAT" = "dwarf";
 				"CLANG_WARN_OBJC_LITERAL_CONVERSION" = "YES";
-				"CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF" = "YES";
+				"GCC_WARN_UNDECLARED_SELECTOR" = "YES";
 			};
 			"name" = "Debug";
 		};
@@ -173,13 +184,13 @@
 			"target" = "A148AD5E0608DCE6158BFF07";
 			"targetProxy" = "1241936D4DD3AAD68FE7BFBD";
 		};
-		"AC7B78E4B0EB0C4507369F80" = {
-			"isa" = "PBXBuildFile";
-			"fileRef" = "71FB352D1F37B1C177885140";
-		};
 		"6F43ED1D2BAE7EF29D386E6B" = {
 			"isa" = "PBXBuildFile";
 			"fileRef" = "A2B1DC21C9833DE81E573034";
+		};
+		"E7E7175698272299B719B884" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "B67B5035167E8296548600CC";
 		};
 		"B3C7F9BF920EF79A48C1717B" = {
 			"path" = "Extension/Resources/cleanup.js";
@@ -194,7 +205,7 @@
 		"5FF3B63757176E6FE76DB5FB" = {
 			"isa" = "PBXSourcesBuildPhase";
 			"buildActionMask" = "2147483647";
-			"files" = ("1D2CB06633EBDB6E81D8BF3F", "DFB6D11BDF5FDED0878B8DAD", "66ADD9510A5227A9EABB78F3", "AC7B78E4B0EB0C4507369F80", "DDAFC4F33FB6183CC5DD6F0A",);
+			"files" = ("1D2CB06633EBDB6E81D8BF3F", "DFB6D11BDF5FDED0878B8DAD", "66ADD9510A5227A9EABB78F3", "DDAFC4F33FB6183CC5DD6F0A", "E7E7175698272299B719B884", "F565DFF82A8F90850436BAED", "90AB5BA38CA7CA0C591CED37", "8E5CF3E40AC514DDAD9140D0", "107BF8D83F28120DE3E7D950",);
 			"runOnlyForDeploymentPostprocessing" = "0";
 		};
 		"66ADD9510A5227A9EABB78F3" = {
@@ -235,12 +246,6 @@
 			"lastKnownFileType" = "sourcecode.javascript";
 			"sourceTree" = "<group>";
 		};
-		"71FB352D1F37B1C177885140" = {
-			"path" = "Host/HistorySourcePreferences.swift";
-			"isa" = "PBXFileReference";
-			"lastKnownFileType" = "sourcecode.swift";
-			"sourceTree" = "<group>";
-		};
 		"2AC83BC183677C78836A1AB1" = {
 			"isa" = "PBXBuildFile";
 			"fileRef" = "6BE886693E2AEAC776E4FF5A";
@@ -259,6 +264,7 @@
 				"SWIFT_OPTIMIZATION_LEVEL" = "-Onone";
 				"CODE_SIGN_ENTITLEMENTS" = "Config/Extension.entitlements";
 				"PRODUCT_NAME" = "SafariCookieAuditorExtension";
+				"OTHER_LDFLAGS" = ("$(inherited)", "-lsqlite3",);
 				"PRODUCT_BUNDLE_IDENTIFIER" = "$(AUDIT_BUNDLE_ID).Extension";
 				"DEAD_CODE_STRIPPING" = "YES";
 			};
@@ -306,6 +312,9 @@
 							"com.apple.ApplicationGroups.iOS" = {
 								"enabled" = "1";
 							};
+							"com.apple.Sandbox" = {
+								"enabled" = "1";
+							};
 						};
 						"ProvisioningStyle" = "Automatic";
 					};
@@ -328,6 +337,7 @@
 				"SWIFT_OPTIMIZATION_LEVEL" = "-O";
 				"CODE_SIGN_ENTITLEMENTS" = "Config/Extension.entitlements";
 				"PRODUCT_NAME" = "SafariCookieAuditorExtension";
+				"OTHER_LDFLAGS" = ("$(inherited)", "-lsqlite3",);
 				"PRODUCT_BUNDLE_IDENTIFIER" = "$(AUDIT_BUNDLE_ID).Extension";
 				"DEAD_CODE_STRIPPING" = "YES";
 			};
@@ -345,6 +355,10 @@
 			"lastKnownFileType" = "text.css";
 			"sourceTree" = "<group>";
 		};
+		"DDAFC4F33FB6183CC5DD6F0A" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "0D6F74EE35B31DBEB78C3322";
+		};
 		"8B1D1D5BAB95410AB842A31B" = {
 			"path" = "Extension/Resources/core.js";
 			"isa" = "PBXFileReference";
@@ -356,10 +370,6 @@
 			"isa" = "PBXFileReference";
 			"lastKnownFileType" = "sourcecode.swift";
 			"sourceTree" = "<group>";
-		};
-		"DDAFC4F33FB6183CC5DD6F0A" = {
-			"isa" = "PBXBuildFile";
-			"fileRef" = "0D6F74EE35B31DBEB78C3322";
 		};
 		"9A4D7A01F99D83579804DB51" = {
 			"path" = "Extension/Resources/public_suffix_list.dat";
@@ -376,7 +386,7 @@
 		"E0150B6BB50B701D6F7D6619" = {
 			"isa" = "PBXSourcesBuildPhase";
 			"buildActionMask" = "2147483647";
-			"files" = ("704B6870FB678062B0E0C57D", "1964D58F16C13BA7EEC2F7EC",);
+			"files" = ("704B6870FB678062B0E0C57D", "1964D58F16C13BA7EEC2F7EC", "F81D99FC9A00028C11C54DDC", "F6B488CC7AAF39C7E52DA8A2", "F916AA732674EA37C93DD9ED", "C8F8E411CF56E5D9FCBCF4A5",);
 			"runOnlyForDeploymentPostprocessing" = "0";
 		};
 		"BEA911950F9EAB4ED2686BE0" = {
@@ -394,6 +404,12 @@
 		"A54A5D85521C41563325EEE9" = {
 			"isa" = "PBXBuildFile";
 			"fileRef" = "2AAFD51453EFB94E4139FE46";
+		};
+		"77F3A0BA8CBED58B468540A1" = {
+			"path" = "Shared/PrivateFiles.swift";
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "sourcecode.swift";
+			"sourceTree" = "<group>";
 		};
 		"0FB29E62BDB6008D0A0013B8" = {
 			"path" = "Extension/Resources/coordination.js";
@@ -421,7 +437,7 @@
 		"41D311A605520FC7B8B9A980" = {
 			"isa" = "PBXResourcesBuildPhase";
 			"buildActionMask" = "2147483647";
-			"files" = ("328E19AFC730475E71169D02", "1C3E0C7AAC598AD2438E8FAE", "BEA911950F9EAB4ED2686BE0", "5A735656BE89C963BB7C7068", "A54A5D85521C41563325EEE9", "BE88810AFD975ADB8AE0F884", "818A9BA75946F2194347117E", "2AC10509A2BB18ED00835CE5", "522A80E4E00A7092F6AE4D97", "B7840CE9AC94646A13D8FA60", "188294ECF0ECFB96B623DD77", "CE5D57E006E806E03640B096", "F1AB7E5C04408EEF2EEF13B3", "6F43ED1D2BAE7EF29D386E6B", "2AC83BC183677C78836A1AB1",);
+			"files" = ("328E19AFC730475E71169D02", "1C3E0C7AAC598AD2438E8FAE", "BEA911950F9EAB4ED2686BE0", "5A735656BE89C963BB7C7068", "A54A5D85521C41563325EEE9", "BE88810AFD975ADB8AE0F884", "818A9BA75946F2194347117E", "2AC10509A2BB18ED00835CE5", "522A80E4E00A7092F6AE4D97", "B7840CE9AC94646A13D8FA60", "188294ECF0ECFB96B623DD77", "CE5D57E006E806E03640B096", "F1AB7E5C04408EEF2EEF13B3", "6F43ED1D2BAE7EF29D386E6B", "2AC83BC183677C78836A1AB1", "1121C62F30CFC19411B30630", "A2C58687969A86DF20E50F1B",);
 			"runOnlyForDeploymentPostprocessing" = "0";
 		};
 		"1C3E0C7AAC598AD2438E8FAE" = {
@@ -455,9 +471,8 @@
 			"isa" = "XCBuildConfiguration";
 			"buildSettings" = {
 				"CLANG_WARN_SUSPICIOUS_MOVE" = "YES";
-				"DEBUG_INFORMATION_FORMAT" = "dwarf-with-dsym";
+				"CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF" = "YES";
 				"CLANG_ENABLE_OBJC_ARC" = "YES";
-				"GCC_WARN_UNDECLARED_SELECTOR" = "YES";
 				"CLANG_WARN__DUPLICATE_METHOD_MATCH" = "YES";
 				"SWIFT_COMPILATION_MODE" = "wholemodule";
 				"CLANG_WARN_INFINITE_RECURSION" = "YES";
@@ -489,10 +504,15 @@
 				"CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS" = "YES";
 				"CLANG_WARN_NON_LITERAL_NULL_CONVERSION" = "YES";
 				"GCC_WARN_UNUSED_FUNCTION" = "YES";
+				"DEBUG_INFORMATION_FORMAT" = "dwarf-with-dsym";
 				"CLANG_WARN_OBJC_LITERAL_CONVERSION" = "YES";
-				"CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF" = "YES";
+				"GCC_WARN_UNDECLARED_SELECTOR" = "YES";
 			};
 			"name" = "Release";
+		};
+		"F565DFF82A8F90850436BAED" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "77F3A0BA8CBED58B468540A1";
 		};
 		"3FF2798489C8294AE2FD449E" = {
 			"path" = "Config/Host-Info.plist";
@@ -503,11 +523,15 @@
 		"4813494D137E1631BBA301D5" = {
 			"isa" = "PBXGroup";
 			"sourceTree" = "<group>";
-			"children" = ("D657913B713CE9A7B4D8438B", "786F39B31DA0502D5FE895F9", "8D13BB730CB870A9B5B52EA6", "9928831898E5B37631794639", "B3C7F9BF920EF79A48C1717B", "8B1D1D5BAB95410AB842A31B", "844AA96D56715AE57F3E84FC", "D5BD21952E63F9D804AEEF2D", "2AAFD51453EFB94E4139FE46", "9A4D7A01F99D83579804DB51", "11432C31AD55B5A8D3747357", "62577AE56FB461EC537644F4", "5DB1D13E5CFB764A53010774", "C4010E759C0EC4D8C5569991", "AFE4449ECB4CA31E89A373BC", "FCD5D08891C263DB09E5022D", "3FF2798489C8294AE2FD449E", "FAC93325A178CD329E0EC7B6", "0A3E27B8CA818264D75C8D81", "0FB29E62BDB6008D0A0013B8", "0A3D5CBAA7807C6D3C37FFFA", "5F7AEA588AA51CBBCD5C9469", "53E94DBB470CE6D239AAD0D4", "A2B1DC21C9833DE81E573034", "71FB352D1F37B1C177885140", "6BE886693E2AEAC776E4FF5A", "0D6F74EE35B31DBEB78C3322",);
+			"children" = ("D657913B713CE9A7B4D8438B", "786F39B31DA0502D5FE895F9", "8D13BB730CB870A9B5B52EA6", "9928831898E5B37631794639", "B3C7F9BF920EF79A48C1717B", "8B1D1D5BAB95410AB842A31B", "844AA96D56715AE57F3E84FC", "D5BD21952E63F9D804AEEF2D", "2AAFD51453EFB94E4139FE46", "9A4D7A01F99D83579804DB51", "11432C31AD55B5A8D3747357", "62577AE56FB461EC537644F4", "5DB1D13E5CFB764A53010774", "C4010E759C0EC4D8C5569991", "AFE4449ECB4CA31E89A373BC", "FCD5D08891C263DB09E5022D", "3FF2798489C8294AE2FD449E", "FAC93325A178CD329E0EC7B6", "0A3E27B8CA818264D75C8D81", "0FB29E62BDB6008D0A0013B8", "0A3D5CBAA7807C6D3C37FFFA", "5F7AEA588AA51CBBCD5C9469", "53E94DBB470CE6D239AAD0D4", "A2B1DC21C9833DE81E573034", "6BE886693E2AEAC776E4FF5A", "0D6F74EE35B31DBEB78C3322", "B67B5035167E8296548600CC", "77F3A0BA8CBED58B468540A1", "DE3CD3B09D28636E7674000D", "00461E7B674E739F611A60CF", "94810885BECB6C0CF27780E1", "1048712CF62F729AA4B9EB17", "04ACD0159F220C2D8B3AD0A6",);
 		};
 		"188294ECF0ECFB96B623DD77" = {
 			"isa" = "PBXBuildFile";
 			"fileRef" = "0A3D5CBAA7807C6D3C37FFFA";
+		};
+		"F6B488CC7AAF39C7E52DA8A2" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "77F3A0BA8CBED58B468540A1";
 		};
 		"8A1EED22144C3F04485A69EE" = {
 			"buildActionMask" = "2147483647";
@@ -517,6 +541,12 @@
 			"dstPath" = "";
 			"files" = ("C45F26720B3284BD9B807151",);
 			"name" = "Embed Foundation Extensions";
+		};
+		"B67B5035167E8296548600CC" = {
+			"path" = "Shared/AuditStore.swift";
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "sourcecode.swift";
+			"sourceTree" = "<group>";
 		};
 		"62577AE56FB461EC537644F4" = {
 			"path" = "Extension/Resources/review.js";
@@ -541,22 +571,73 @@
 			"lastKnownFileType" = "sourcecode.swift";
 			"sourceTree" = "<group>";
 		};
-		"A1B66532EC40E8AFC72F1ECF" = {
-			"baseConfigurationReference" = "C4010E759C0EC4D8C5569991";
-			"isa" = "XCBuildConfiguration";
-			"buildSettings" = {
-				"DEAD_CODE_STRIPPING" = "YES";
-				"CODE_SIGN_ENTITLEMENTS" = "Config/Host.entitlements";
-				"DEBUG_INFORMATION_FORMAT" = "dwarf-with-dsym";
-				"ENABLE_APP_SANDBOX" = "NO";
-				"INFOPLIST_FILE" = "Config/Host-Info.plist";
-				"LD_RUNPATH_SEARCH_PATHS" = ("$(inherited)", "@executable_path/../Frameworks",);
-				"OTHER_LDFLAGS" = ("$(inherited)", "-lsqlite3",);
-				"PRODUCT_BUNDLE_IDENTIFIER" = "$(AUDIT_BUNDLE_ID)";
-				"SWIFT_OPTIMIZATION_LEVEL" = "-O";
-				"PRODUCT_NAME" = "SafariCookieAuditor";
-			};
-			"name" = "Release";
+		"F81D99FC9A00028C11C54DDC" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "B67B5035167E8296548600CC";
+		};
+		"0D6F74EE35B31DBEB78C3322" = {
+			"path" = "Host/HostWorkflow.swift";
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "sourcecode.swift";
+			"sourceTree" = "<group>";
+		};
+		"DE3CD3B09D28636E7674000D" = {
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "sourcecode.swift";
+			"path" = "Host/HistorySourceAccess.swift";
+			"sourceTree" = "<group>";
+		};
+		"00461E7B674E739F611A60CF" = {
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "sourcecode.swift";
+			"path" = "Shared/AuditBridge.swift";
+			"sourceTree" = "<group>";
+		};
+		"94810885BECB6C0CF27780E1" = {
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "sourcecode.swift";
+			"path" = "Shared/HistoryService.swift";
+			"sourceTree" = "<group>";
+		};
+		"1048712CF62F729AA4B9EB17" = {
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "sourcecode.javascript";
+			"path" = "Extension/Resources/activity.js";
+			"sourceTree" = "<group>";
+		};
+		"04ACD0159F220C2D8B3AD0A6" = {
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "sourcecode.javascript";
+			"path" = "Extension/Resources/audit.js";
+			"sourceTree" = "<group>";
+		};
+		"90AB5BA38CA7CA0C591CED37" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "DE3CD3B09D28636E7674000D";
+		};
+		"8E5CF3E40AC514DDAD9140D0" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "00461E7B674E739F611A60CF";
+		};
+		"107BF8D83F28120DE3E7D950" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "94810885BECB6C0CF27780E1";
+		};
+		"F916AA732674EA37C93DD9ED" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "00461E7B674E739F611A60CF";
+		};
+		"C8F8E411CF56E5D9FCBCF4A5" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "94810885BECB6C0CF27780E1";
+		};
+		"1121C62F30CFC19411B30630" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "1048712CF62F729AA4B9EB17";
+		};
+		"A2C58687969A86DF20E50F1B" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "04ACD0159F220C2D8B3AD0A6";
 		};
 	};
 	"rootObject" = "244210E48437B6556980A702";

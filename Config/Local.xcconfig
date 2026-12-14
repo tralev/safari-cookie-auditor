@@ -10,8 +10,10 @@ REGISTER_APP_GROUPS = YES
 CODE_SIGN_IDENTITY = Apple Development
 ENABLE_HARDENED_RUNTIME = YES
 GENERATE_INFOPLIST_FILE = NO
-CURRENT_PROJECT_VERSION = 1
-MARKETING_VERSION = 0.1.0
+// Default to a non-debuggable runtime even for local Run builds.
+CODE_SIGN_INJECT_BASE_ENTITLEMENTS = NO
+CURRENT_PROJECT_VERSION = 2
+MARKETING_VERSION = 0.2.0
 
 // Optional machine-local overrides (ignored by Git).
 #include? "Developer.xcconfig"

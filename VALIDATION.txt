@@ -47,3 +47,30 @@ Commands:
   zsh Scripts/test.sh
   python3 -m http.server 8766 --bind 127.0.0.1
   Open http://127.0.0.1:8766/Tests/view.html for the synthetic browser suite.
+
+Security refactor, 2026-12-14:
+- Added sandboxed selected-file access, scoped encrypted bookmarks, encrypted
+  summary/status and a shared encrypted operation journal with strict native RPCs.
+- Added mandatory pre-effect audit commits, post-effect outcomes, blocked audit
+  state, explicit interrupted-removal recovery, activity pagination, redacted
+  page export, retention and private file creation.
+- 105 JavaScript tests and 3 Python checks passed, including all 620 guarded
+  review-state/intent pairs. The JavaScript suite includes DOM tests for Activity and the three
+  groups/relative threshold/bulk trust, plus audit failure timing and canaries.
+- Swift security tests cover journal encryption, rejected schemas, pre/post-effect
+  commit failure, uncertain recovery, retention, private file replacement and
+  source boundaries; native contract/typecheck/plist checks passed.
+- Signed arm64 Release build succeeded. Strict/deep codesign verification passed.
+  Actual signed entitlements show both targets sandboxed, host selected-file
+  read-only access, matching keychain group, no get-task-allow or network grants.
+- Native UI automation timed out while opening a synthetic sandbox permission
+  probe. No successful picker/sibling-denial/live-Safari smoke test is claimed.
+  No real cookies were deleted for this security refactor.
+- The earlier 13 rendered browser checks above are historical results, not a
+  new live Safari result for this security build. Current DOM checks use jsdom.
+- SQLite source protections use canonical parent paths plus NOFOLLOW. Foundation
+  can normalize /private/var to /var; a POSIX canonical parent avoids rejecting
+  normal temporary fixtures without following the final file component.
+- Apple's system SQLite in this environment does not expose a hard heap-limit
+  pragma. Input/row/time/text caps and monitored SQLite memory usage are used;
+  they are not described as an OS-enforced per-allocation memory limit.

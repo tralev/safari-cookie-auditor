@@ -4,7 +4,7 @@ import {selectionActions, rankCookies, DEFAULT_VISIT_LIMIT, createReviewPlan} fr
 // Payloads are immutable. Activity, acknowledgment and readiness are derived, never
 // independently writable UI flags. Browser-owned close prompts are not app states.
 export const STATES = Object.freeze([
-  'starting','startupFailed','scanning','noEvidence','settingsUnvalidated','settingsRepair',
+  'starting','startupFailed','auditBlocked','scanning','noEvidence','settingsUnvalidated','settingsRepair',
   'readyEmpty','protectedSelected','mixedSelected','unsupportedSelected','rareSelected','rareAcknowledged',
   'inspectionEmpty','inspectionSelected','editingTrusted','editingLimit','editingBoth',
   'waitingSettingsLock','savingSettings','reviewingDeletion','waitingCleanupLock','checkingCandidate',
@@ -15,7 +15,7 @@ export const INTENTS = Object.freeze(['scan','select','clearSelection','checkAck
   'addSelectedToTrusted','diagnoseSelected','filter','toggleGroup','toggleCookieDetails','close']);
 const saves = new Set(['waitingSettingsLock','savingSettings']);
 const cleanup = new Set(['waitingCleanupLock','checkingCandidate','removingCandidate','verifyingCandidate','stoppingRemoval']);
-const busy = new Set(['starting','scanning',...saves,...cleanup,'reconciling','diagnosing','closed']);
+const busy = new Set(['starting','auditBlocked','scanning',...saves,...cleanup,'reconciling','diagnosing','closed']);
 const selectionStates = new Set(['protectedSelected','mixedSelected','unsupportedSelected','rareSelected','rareAcknowledged','inspectionSelected','reviewingDeletion']);
 const freeze = value => { if (value && typeof value === 'object' && !Object.isFrozen(value)) { Object.values(value).forEach(freeze); Object.freeze(value); } return value; };
 const clear = data => ({...data, selected:[], plan:null});
@@ -40,7 +40,7 @@ function state(kind, data) { const result = freeze({kind, data}); assertState(re
 function settled(data) { return state(classify(data), {...data, operation:null, plan:null}); }
 export function initialState() {
   return state('starting', {inspection:null, policyCurrent:false, evidence:null, selected:[], plan:null, drafts:{}, saveErrors:{},
-    profileID:'not loaded', message:'Starting…', run:null, diagnostics:null, operation:null,
+    auditNeedsRecovery:false, profileID:'not loaded', message:'Starting…', run:null, diagnostics:null, operation:null,
     ui:{filter:'', groups:['protected'], sites:[]}});
 }
 export function assertState(s) {
@@ -65,6 +65,8 @@ export function can(s, intent) {
   if (!INTENTS.includes(intent) || s.kind === 'closed') return false;
   const d = s.data, idle = !busy.has(s.kind), clean = idle && !hasDrafts(d);
   if (intent === 'close') return true;
+  if(s.kind==='auditBlocked')return false;
+  if(d.auditNeedsRecovery && ['reviewDeletion','confirmDeletion'].includes(intent))return false;
   if (['filter','toggleGroup','toggleCookieDetails'].includes(intent)) return true;
   switch(intent) {
     case 'scan': return (idle || s.kind === 'starting') && !hasDrafts(d);
@@ -92,6 +94,8 @@ function rerank(data, psl) {
 export function transition(s, e, psl) {
   const d = s.data;
   if (s.kind === 'closed') return s;
+  if(e.type==='auditUnavailable')return state('auditBlocked',{...clear(d),operation:null,evidence:d.evidence?{...d.evidence,status:'retained'}:null,message:'Activity recording failed. Further sensitive operations are blocked. Reopen this review after restoring access; an already-started operation may have completed.'});
+  if(e.type==='auditRecoveryChanged')return e.pending&&s.kind==='reviewingDeletion'?settled({...clear(d),auditNeedsRecovery:true}):state(s.kind,{...d,auditNeedsRecovery:e.pending});
   if (e.id !== undefined && !INTENTS.includes(e.type) && e.id !== d.operation?.id) return s;
   if (INTENTS.includes(e.type) && !can(s,e.type)) return state(s.kind,{...d,message:d.message || `${e.type} is unavailable in ${s.kind}. Finish the current step or scan again.`});
   if (['filter','toggleGroup','toggleCookieDetails'].includes(e.type)) {
@@ -176,7 +180,7 @@ export function project(s) {
   const trusted=inspection?.values.trustedDomains?.join('\n') ?? (Array.isArray(raw)&&raw.every(v=>typeof v==='string')?raw.join('\n'):JSON.stringify(raw??'',null,2));
   const phase=saves.has(s.kind)?'saving':cleanup.has(s.kind)?'deleting':['scanning','reconciling','diagnosing','closed'].includes(s.kind)?s.kind:'idle';
   return Object.freeze({kind:s.kind,phase,busy:busy.has(s.kind),inspection,settings:policyValid(d)?inspection.values:null,
-    scan:d.evidence?.scan??null,scanReady:fresh(d),selected:new Set(d.selected),plan:d.plan,
+    auditNeedsRecovery:d.auditNeedsRecovery,scan:d.evidence?.scan??null,scanReady:fresh(d),selected:new Set(d.selected),plan:d.plan,
     ack:s.kind==='rareAcknowledged'||s.kind==='reviewingDeletion'||(cleanup.has(s.kind)&&!!d.plan),
     trustedDraft:d.drafts.trusted??trusted,limitDraft:d.drafts.limit??String(inspection?.values.visitLimit??inspection?.raw.visitLimit??DEFAULT_VISIT_LIMIT),
     dirty:'trusted' in d.drafts,limitDirty:'limit' in d.drafts,profileID:d.profileID,message:d.message,results:d.run,diagnostics:d.diagnostics,

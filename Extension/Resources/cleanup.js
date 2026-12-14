@@ -34,7 +34,7 @@ export async function diagnoseCookies(api,expectedCookies) {
 }
 
 /** Recheck authorization across every async boundary; never retry a mutation. */
-export async function executePlan({api,plan,authorize,onEvent=()=>{}}) {
+export async function executePlan({api,plan,authorize,assertCurrent=()=>{},onEvent=()=>{}}) {
   const results=[];
   for(const expected of plan) {
     let result={domain:expected.domain,name:expected.name,status:'skipped',reason:'',code:null};
@@ -49,7 +49,7 @@ export async function executePlan({api,plan,authorize,onEvent=()=>{}}) {
         await check();
         onEvent({type:'candidateExact'});
         attempted=true;
-        await api.remove(details);
+        await api.remove(details,{authorize:check,beforeEffect:assertCurrent});
         onEvent({type:'removalSettled'});
         await check();
         const remaining=(await api.getAll(details)).map(metadata);

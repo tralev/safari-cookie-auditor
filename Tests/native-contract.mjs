@@ -2,7 +2,7 @@ import {readFileSync} from "node:fs";
 import assert from "node:assert/strict";
 import {SafariGateway} from "../Extension/Resources/safari.js";
 const fixtures=JSON.parse(readFileSync(process.argv[2],"utf8"));
-const gatewayFor=reply=>new SafariGateway({runtime:{sendNativeMessage:async()=>reply}});
+const gatewayFor=reply=>new SafariGateway({}, {run:async(_op,_ctx,body)=>body(),request:async()=>reply});
 const ready=await gatewayFor(fixtures.ready).history();
 assert.equal(ready.profileID,"default");assert.equal(ready.snapshot.hosts["www.example.co.uk"].visits,10);
 assert.equal(ready.snapshot.hosts["www.example.co.uk"].firstVisit,978_307_200_000);

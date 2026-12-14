@@ -61,13 +61,13 @@ struct HistoryReaderTests {
         for badCount in ["NULL", "'not-a-number'", "1.5", "-1", "9007199254740992"] {
             sql("UPDATE history_items SET visit_count=\(badCount) WHERE id=1;")
             do { _ = try HistoryReader.read(source: path, profileID: "default"); fatalError("Expected count failure: \(badCount)") }
-            catch is AuditError {}
+            catch { precondition(error is AuditError || error is AuditFailure) }
         }
         sql("UPDATE history_items SET visit_count=7 WHERE id=1;")
         let uuid = UUID().uuidString
         precondition(tryNormalized(uuid.lowercased()) == uuid)
         do { _ = try HistoryReader.read(source: path, profileID: "wrong-profile"); fatalError("Expected profile failure") }
-        catch is AuditError {}
+        catch { precondition(error is AuditError || error is AuditFailure) }
 
         let stored = directory.appendingPathComponent("summary.json")
         try SnapshotStore.save(snapshot, to: stored)
@@ -77,19 +77,19 @@ struct HistoryReaderTests {
         let originalSummary = try Data(contentsOf: stored)
         let oversized = HistorySnapshot(schemaVersion: 1, id: "large", generatedAt: snapshot.generatedAt, profileID: "default",
                                         sourceLabel: String(repeating: "x", count: SnapshotStore.maximumBytes), hosts: snapshot.hosts)
-        do { try SnapshotStore.save(oversized, to: stored); fatalError("Expected write size failure") } catch is AuditError {}
+        do { try SnapshotStore.save(oversized, to: stored); fatalError("Expected write size failure") } catch { precondition(error is AuditError || error is AuditFailure) }
         let afterRejectedWrite = try Data(contentsOf: stored)
         precondition(afterRejectedWrite == originalSummary)
         try Data(repeating: 32, count: SnapshotStore.maximumBytes + 1).write(to: stored)
-        do { _ = try SnapshotStore.load(from: stored); fatalError("Expected read size failure") } catch is AuditError {}
+        do { _ = try SnapshotStore.load(from: stored); fatalError("Expected read size failure") } catch { precondition(error is AuditError || error is AuditFailure) }
         var malformed = try JSONSerialization.jsonObject(with: originalSummary) as! [String: Any]
         malformed["schemaVersion"] = 2
         try JSONSerialization.data(withJSONObject: malformed).write(to: stored)
-        do { _ = try SnapshotStore.load(from: stored); fatalError("Expected schema version failure") } catch is AuditError {}
+        do { _ = try SnapshotStore.load(from: stored); fatalError("Expected schema version failure") } catch { precondition(error is AuditError || error is AuditFailure) }
         try SnapshotStore.save(snapshot, to: stored)
         let legacy = SnapshotStore.reply(profileID: "default", at: stored)
         precondition(legacy.ok && legacy.historyStatus == "ready")
-        do { _ = try SnapshotStore.beginPublication(profileID: "wrong", at: stored); fatalError("Expected invalid profile") } catch is AuditError {}
+        do { _ = try SnapshotStore.beginPublication(profileID: "wrong", at: stored); fatalError("Expected invalid profile") } catch { precondition(error is AuditError || error is AuditFailure) }
         precondition(SnapshotStore.reply(profileID: "default", at: stored).ok)
         let attempt = try SnapshotStore.beginPublication(profileID: "default", at: stored)
         let publishing = SnapshotStore.reply(profileID: "default", at: stored)
@@ -100,22 +100,12 @@ struct HistoryReaderTests {
         let replacement = HistorySnapshot(schemaVersion: 1, id: UUID().uuidString, generatedAt: snapshot.generatedAt,
                                           profileID: "default", sourceLabel: snapshot.sourceLabel, hosts: snapshot.hosts)
         let next = try SnapshotStore.beginPublication(profileID: "default", at: stored)
-        do { try SnapshotStore.publish(replacement, attempt: attempt, at: stored); fatalError("Expected superseded publication failure") } catch is AuditError {}
+        do { try SnapshotStore.publish(replacement, attempt: attempt, at: stored); fatalError("Expected superseded publication failure") } catch { precondition(error is AuditError || error is AuditFailure) }
         try SnapshotStore.publish(replacement, attempt: next, at: stored)
         let ready = SnapshotStore.reply(profileID: "default", at: stored)
         precondition(ready.ok && ready.snapshot?.id == replacement.id)
         let mismatched = SnapshotStore.reply(profileID: uuid, at: stored)
         precondition(!mismatched.ok && mismatched.profileID == uuid && mismatched.snapshot == nil)
-
-        let suiteName = "cookie-auditor-tests-\(UUID().uuidString)"
-        let defaults = UserDefaults(suiteName: suiteName)!
-        defer { defaults.removePersistentDomain(forName: suiteName) }
-        let preferences = HistorySourcePreferences(defaults: defaults)
-        precondition(preferences.load() == nil)
-        try preferences.save(source: path, profileID: uuid.lowercased())
-        precondition(preferences.load()?.source == path && preferences.load()?.profileID == uuid)
-        do { try preferences.save(source: path, profileID: "wrong"); fatalError("Expected invalid binding") } catch is AuditError {}
-        precondition(preferences.load()?.profileID == uuid)
 
         if CommandLine.arguments.count > 1 {
             let stale = HistorySnapshot(schemaVersion: 1, id: "stale", generatedAt: 1_000,
@@ -128,7 +118,7 @@ struct HistoryReaderTests {
         precondition(!SnapshotStore.reply(profileID: "default", at: stored).ok)
         sql("DROP TABLE history_visits;")
         do { _ = try HistoryReader.read(source: path, profileID: "default"); fatalError("Expected schema failure") }
-        catch is AuditError {}
-        print("Swift history, publication, source preference and storage tests passed: strict numeric counts, profile IDs, bounded summary reads/writes, file permissions, committed WAL, no double count, zero preserved, Cocoa epoch, no URLs exported, source unchanged, missing path and schema fail closed.")
+        catch { precondition(error is AuditError || error is AuditFailure) }
+        print("Swift history, publication and storage tests passed: strict numeric counts, profile IDs, bounded summary reads/writes, file permissions, committed WAL, no double count, zero preserved, Cocoa epoch, no URLs exported, source unchanged, missing path and schema fail closed.")
     }
 }

@@ -54,34 +54,25 @@ enum SnapshotStore {
               let container = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group) else {
             throw AuditError.message("App Group unavailable. Configure the same signed App Group in both targets.")
         }
-        return container.appendingPathComponent("history-snapshot-v1.json")
+        return container.appendingPathComponent("history-snapshot-v2.sealed")
     }
 
     static func save(_ snapshot: HistorySnapshot) throws { try save(snapshot, to: location()) }
     static func load() throws -> HistorySnapshot { try load(from: location()) }
 
     // URL overloads make storage validation testable without a signed App Group.
-    static func save(_ snapshot: HistorySnapshot, to url: URL) throws {
+    static func save(_ snapshot: HistorySnapshot, to url: URL, cipher: AuditStore? = nil) throws {
         try snapshot.validate()
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys]
         let data = try encoder.encode(snapshot)
         guard data.count <= maximumBytes else { throw AuditError.message("History summary exceeds the size limit.") }
-        try data.write(to: url, options: .atomic)
-        try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
+        try PrivateFiles.write(cipher.map { try $0.seal(data) } ?? data, to: url)
     }
 
-    static func load(from url: URL) throws -> HistorySnapshot {
-        let handle = try FileHandle(forReadingFrom: url)
-        defer { try? handle.close() }
-        // Bound the actual read, including when a file changes after being opened.
-        var data = Data()
-        while data.count <= maximumBytes {
-            let chunk = try handle.read(upToCount: min(65_536, maximumBytes + 1 - data.count)) ?? Data()
-            if chunk.isEmpty { break }
-            data.append(chunk)
-        }
-        guard data.count <= maximumBytes else { throw AuditError.message("History summary exceeds the size limit.") }
+    static func load(from url: URL, cipher: AuditStore? = nil) throws -> HistorySnapshot {
+        let stored = try PrivateFiles.read(url, maximum: maximumBytes + (cipher == nil ? 0 : 128))
+        let data = try cipher.map { try $0.unseal(stored) } ?? stored
         let result = try JSONDecoder().decode(HistorySnapshot.self, from: data)
         try result.validate()
         return result
@@ -114,15 +105,14 @@ struct HistoryReply: Encodable {
 }
 
 extension SnapshotStore {
-    private static func statusURL(for url: URL) -> URL { url.deletingPathExtension().appendingPathExtension("status.json") }
+    private static func statusURL(for url: URL) -> URL { url.deletingPathExtension().appendingPathExtension(url.pathExtension == "sealed" ? "status.sealed" : "status.json") }
 
-    static func publicationStatus(at url: URL) throws -> PublicationRecord? {
+    static func publicationStatus(at url: URL, cipher: AuditStore? = nil) throws -> PublicationRecord? {
         let status = statusURL(for: url)
         guard FileManager.default.fileExists(atPath: status.path) else { return nil }
-        let handle = try FileHandle(forReadingFrom: status)
-        defer { try? handle.close() }
-        let data = try handle.read(upToCount: 65_537) ?? Data()
-        guard data.count <= 65_536 else { throw AuditError.message("Publication status exceeds the size limit.") }
+        let stored = try PrivateFiles.read(status, maximum: 65_664)
+        let data = try cipher.map { try $0.unseal(stored) } ?? stored
+        guard data.count <= 65_536 else { throw AuditFailure.invalid }
         let result = try JSONDecoder().decode(PublicationRecord.self, from: data)
         guard result.schemaVersion == 1, !result.attemptID.isEmpty,
               try HistorySnapshot.normalizedProfileID(result.profileID) == result.profileID else {
@@ -131,38 +121,38 @@ extension SnapshotStore {
         return result
     }
 
-    private static func writeStatus(_ record: PublicationRecord, at url: URL) throws {
+    private static func writeStatus(_ record: PublicationRecord, at url: URL, cipher: AuditStore?) throws {
         let status = statusURL(for: url)
-        try JSONEncoder().encode(record).write(to: status, options: .atomic)
-        try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: status.path)
+        let data = try JSONEncoder().encode(record)
+        try PrivateFiles.write(cipher.map { try $0.seal(data) } ?? data, to: status)
     }
 
-    static func beginPublication(profileID: String, at url: URL) throws -> PublicationRecord {
+    static func beginPublication(profileID: String, at url: URL, cipher: AuditStore? = nil) throws -> PublicationRecord {
         let record = PublicationRecord(schemaVersion: 1, attemptID: UUID().uuidString,
             profileID: try HistorySnapshot.normalizedProfileID(profileID), state: .publishing)
-        try writeStatus(record, at: url)
+        try writeStatus(record, at: url, cipher: cipher)
         return record
     }
 
-    static func publish(_ snapshot: HistorySnapshot, attempt: PublicationRecord, at url: URL) throws {
-        guard try publicationStatus(at: url)?.attemptID == attempt.attemptID,
+    static func publish(_ snapshot: HistorySnapshot, attempt: PublicationRecord, at url: URL, cipher: AuditStore? = nil) throws {
+        guard try publicationStatus(at: url, cipher: cipher)?.attemptID == attempt.attemptID,
               snapshot.profileID == attempt.profileID else { throw AuditError.message("History publication was superseded. Retry the refresh.") }
-        try save(snapshot, to: url)
+        try save(snapshot, to: url, cipher: cipher)
         var ready = attempt; ready.state = .ready; ready.snapshotID = snapshot.id
-        try writeStatus(ready, at: url)
+        try writeStatus(ready, at: url, cipher: cipher)
     }
 
-    static func failPublication(_ attempt: PublicationRecord, message: String, at url: URL) throws {
-        guard try publicationStatus(at: url)?.attemptID == attempt.attemptID else { return }
+    static func failPublication(_ attempt: PublicationRecord, message: String, at url: URL, cipher: AuditStore? = nil) throws {
+        guard try publicationStatus(at: url, cipher: cipher)?.attemptID == attempt.attemptID else { return }
         var failed = attempt; failed.state = .failed; failed.message = message
-        try writeStatus(failed, at: url)
+        try writeStatus(failed, at: url, cipher: cipher)
     }
 
-    static func reply(profileID: String, at url: URL) -> HistoryReply {
+    static func reply(profileID: String, at url: URL, cipher: AuditStore? = nil) -> HistoryReply {
         do {
-            let before = try publicationStatus(at: url)
-            let snapshot = try load(from: url)
-            let after = try publicationStatus(at: url)
+            let before = try publicationStatus(at: url, cipher: cipher)
+            let snapshot = try load(from: url, cipher: cipher)
+            let after = try publicationStatus(at: url, cipher: cipher)
             guard before == after else { throw AuditError.message("History changed during the read. Scan again.") }
             guard snapshot.profileID == profileID else {
                 throw AuditError.message("Summary belongs to a different profile. Publish this profile’s history using the key shown here.")
@@ -187,7 +177,7 @@ extension SnapshotStore {
     static func clear(at url: URL) throws {
         // Remove evidence first. A remaining status can never authorize missing data.
         for item in [url, statusURL(for: url)] {
-            if FileManager.default.fileExists(atPath: item.path) { try FileManager.default.removeItem(at: item) }
+            if FileManager.default.fileExists(atPath: item.path) { try PrivateFiles.remove(item) }
         }
     }
 }

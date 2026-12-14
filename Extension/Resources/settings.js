@@ -32,11 +32,11 @@ export class SettingsStore {
     if (!inspection.valid) throw new Error(Object.values(inspection.errors).join(" "));
     return inspection.values;
   }
-  subscribe(listener) {
+  async subscribe(listener) {
     const changed = (changes, area) => {
       if (area === "local" && ["trustedDomains", "visitLimit", "settingsSchemaVersion"].some(key => key in changes)) listener(changes);
     };
-    this.changes.addListener(changed);
+    await this.changes.addListener(changed);
     return () => this.changes.removeListener(changed);
   }
   async update(makePatch, {onPending = () => {}, onLock = () => {}} = {}) {

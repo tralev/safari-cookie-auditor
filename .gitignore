@@ -25,3 +25,7 @@ Cookies.binarycookies*
 history-snapshot-*.json
 safari_cookie_audit.txt
 safari_history_audit.txt
+
+node_modules/
+activity.db*
+*.sealed

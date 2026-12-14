@@ -1,5 +1,8 @@
 """Exercise the project synchronizer on an isolated copy, never the signed project."""
 import json
+import plistlib
+import re
+import xml.etree.ElementTree as ET
 from pathlib import Path
 import shutil
 import subprocess
@@ -8,6 +11,27 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 class ProjectSyncTests(unittest.TestCase):
+    def test_security_configuration_and_gateway_boundary(self):
+        for name in ['Host','Extension']:
+            ent = plistlib.loads((ROOT/f'Config/{name}.entitlements').read_bytes())
+            self.assertTrue(ent['com.apple.security.app-sandbox'])
+            for forbidden in ['com.apple.security.files.user-selected.read-write',
+                              'com.apple.security.network.client','com.apple.security.network.server',
+                              'com.apple.security.get-task-allow']:
+                self.assertNotIn(forbidden,ent)
+        host = plistlib.loads((ROOT/'Config/Host.entitlements').read_bytes())
+        self.assertTrue(host['com.apple.security.files.user-selected.read-only'])
+        for file in (ROOT/'Extension/Resources').glob('*.js'):
+            if file.name == 'safari.js': continue
+            self.assertIsNone(re.search(r'\bbrowser\.(cookies|storage|permissions|runtime|tabs)',file.read_text()),str(file))
+        csp=json.loads((ROOT/'Extension/Resources/manifest.json').read_text())['content_security_policy']['extension_pages']
+        self.assertIn("default-src 'none'",csp)
+        self.assertNotIn('unsafe-eval',csp)
+        self.assertNotIn('unsafe-inline',csp)
+        scheme=(ROOT/'SafariCookieAuditor.xcodeproj/xcshareddata/xcschemes/SafariCookieAuditor.xcscheme').read_text()
+        self.assertEqual(ET.fromstring(scheme).find('LaunchAction').get('buildConfiguration'),'Release')
+        self.assertEqual(ET.fromstring(scheme).find('LaunchAction').get('selectedDebuggerIdentifier'),'')
+
     def test_preserves_settings_scheme_and_custom_objects(self):
         with tempfile.TemporaryDirectory(prefix='auditor-project-test-') as temp:
             root = Path(temp)

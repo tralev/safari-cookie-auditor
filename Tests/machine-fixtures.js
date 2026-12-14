@@ -36,5 +36,6 @@ export function representatives() {
   add(step(reconciling,'inventoryRefreshed',{id:'run',payload,now:Date.now()}));
   add(step(reconciling,'inventoryRefreshed',{id:'run',payload:{...payload,evidence:{...payload.evidence,status:'retained'}},now:Date.now()}));
   add(step(rare,'diagnoseSelected',{id:'diagnose'}));add(step(ready,'pageDestroyed'));
+  add(step(ready,"auditUnavailable"));
   return cases;
 }

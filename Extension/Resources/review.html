@@ -7,6 +7,13 @@
 <p id="status" role="status" aria-live="polite">Start with a scan to get this Safari profile’s key.</p>
 <p class="muted">Profile key: <code id="profile">not loaded</code> · <span id="scope">Current extension cookie store only.</span></p>
 <p class="muted">Grant access to all websites in Safari’s extension settings. Permission-filtered results, other profiles, private browsing and web apps may be outside this scan.</p>
+<details id="activity"><summary>Activity &amp; recovery</summary>
+<p>Encrypted local records. Cookie values and full browsing URLs are never recorded. Unfinished operations have an unknown outcome; they are never repeated automatically.</p>
+<div class="actions"><button id="activityRestore">Restore activity access</button><button id="activityRefresh">Refresh activity</button><button id="activityOlder" hidden>Older activity</button><button id="activityExport">Show redacted export</button><button id="activityClear">Clear completed activity</button></div>
+<div class="actions"><label>Keep completed activity for <input id="activityDays" type="number" min="1" max="365" value="30"> days</label><button id="activityRetention">Save retention</button></div>
+<button id="activityRecover" hidden>Scan and acknowledge interrupted removals</button><p id="activityStatus" role="status"></p>
+<textarea id="activityExportText" readonly hidden rows="8" aria-label="Redacted activity export"></textarea><ol id="activityRows"></ol>
+</details>
 <section><h2>Trusted domains</h2><p>Select rows in Protected or Rarely visited below, then click <strong>Add selected sites to trusted</strong>. Their domains are saved here automatically.</p>
 <p class="muted">You can also edit this list directly, one domain per line. A trusted subdomain protects its whole site.</p>
 <textarea id="whitelist" rows="6" aria-label="Trusted domains" spellcheck="false"></textarea>

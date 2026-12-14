@@ -22,8 +22,8 @@ To work gradually, start with a high limit, select wanted sites from Protected a
 
 ```mermaid
 flowchart LR
-    History[Safari History.db] -->|read-only SQLite backup| Host[Native macOS host]
-    Host -->|host totals and dates| Shared[App Group summary and publication status]
+    History[Safari History.db] -->|read-only SQLite backup| Host[Sandboxed macOS host]
+    Host -->|host totals and dates| Shared[Encrypted App Group summary and status]
     Shared --> Handler[Sandboxed native messaging handler]
     Handler --> Review[Safari extension review tab]
     Cookies[Safari cookies API] -->|metadata only| Review
@@ -39,7 +39,11 @@ Safari's `History.db` schema is private and can change. This is not a documented
 | --- | --- |
 | `Host/HistoryReader.swift` | Read-only SQLite backup and validated hostname aggregation |
 | `Host/HostWorkflow.swift` | Native app states and allowed user intents |
-| `Host/HistorySourcePreferences.swift` | Last successfully published source/profile choice |
+| `Host/HistorySourceAccess.swift` | Read-only selected-file grants and encrypted bookmarks |
+| `Shared/AuditStore.swift` | Encrypted, durable operation journal and retention |
+| `Shared/AuditBridge.swift` | Strict, profile-bound audit/native protocol |
+| `Extension/Resources/audit.js` | Mandatory intent/outcome gate around browser I/O |
+| `Extension/Resources/activity.js` | Activity, redacted export and interrupted-operation recovery |
 | `Shared/HistorySnapshot.swift` | Typed summaries and atomic publication status |
 | `Extension/SafariWebExtensionHandler.swift` | Profile-aware, versioned native messaging |
 | `Extension/Resources/core.js` | Domain grouping, protection, targeting and immutable plans |
@@ -51,11 +55,11 @@ Safari's `History.db` schema is private and can change. This is not a documented
 | `Extension/Resources/safari.js` | Safari API adapter; cookie values discarded at the boundary |
 | `Extension/Resources/cleanup.js` | Sequential revalidation, removal, verification and read-only diagnostics |
 
-The review has 30 semantic states and 20 user intents. UI availability and command execution share the same guards. Late asynchronous completions cannot revive invalidated approval. The native host has a separate eight-state workflow; publication status is persisted separately from the last successful summary. See [STATE_MACHINE.md](STATE_MACHINE.md) for the graph, invariants and shutdown limits.
+The review has 31 semantic states and 20 user intents. UI availability and command execution share the same guards. Late asynchronous completions cannot revive invalidated approval. The native host has a separate nine-state workflow; publication status is persisted separately from the last successful summary. See [STATE_MACHINE.md](STATE_MACHINE.md) for the graph, invariants and shutdown limits.
 
 ## Build and configure
 
-Requirements: macOS, full Xcode with Safari extension support, an Apple development team able to provision the configured App Group, Python 3 and Node.js for tests. The project targets macOS 15 or later; this minimum target is not a claim that every supported OS/Safari combination has been integration-tested.
+Requirements: macOS, full Xcode with Safari extension support, an Apple development team able to provision the configured App Group, Python 3 and Node.js 24 or later for tests. Run `npm ci --ignore-scripts` to install the pinned development-only DOM test dependency. The project targets macOS 15 or later; this minimum target is not a claim that every supported OS/Safari combination has been integration-tested.
 
 1. Clone the repository and open `SafariCookieAuditor.xcodeproj`.
 2. Copy the signing template:
@@ -65,25 +69,35 @@ Requirements: macOS, full Xcode with Safari extension support, an Apple developm
    ```
 
 3. Set your `DEVELOPMENT_TEAM`, unique `AUDIT_BUNDLE_ID` and registered `AUDIT_APP_GROUP` in `Config/Developer.xcconfig`. This file is ignored by Git. Shared defaults live in `Config/Local.xcconfig`.
-4. Check **Signing & Capabilities** for both targets. Both must use the same team and App Group, with provisioning that authorizes it. Keep the host unsandboxed and the extension sandboxed as configured. This prototype is for local/direct distribution, not an App Store submission.
-5. Select the **SafariCookieAuditor** scheme and **My Mac**, then build and run.
+4. Check **Signing & Capabilities** for both targets. Both must use the same team and App Group, with provisioning that authorizes it. Keep **App Sandbox enabled on both targets**, with User Selected Files **Read Only** and app-scoped bookmarks on the host. Both targets must share the configured Keychain access group. Native network access is not enabled. This prototype is for local/direct distribution, not an App Store submission.
+5. Select the **SafariCookieAuditor** scheme and **My Mac**, then build and run. The shared Run scheme uses Release without debugger attachment; base debugging entitlements are disabled. Verify the signed entitlements before using real data.
 6. Enable the extension for the intended Safari profile and allow access to all websites. Open **Audit cookies → Open cookie review**.
-7. Copy the profile key shown in the review to the native host. Choose the corresponding history source. Standard history uses `~/Library/Safari/History.db`; Container history uses `~/Library/Containers/com.apple.Safari/Data/Library/Safari/History.db`. For another profile or a prepared database copy, choose its history folder. A filesystem path does not automatically identify the Safari profile.
-8. If access is denied, grant **Full Disk Access to the built Safari Cookie Auditor app**, quit and reopen it. Terminal does not need that permission. Full Disk Access does not bypass App Sandbox.
+7. Copy the profile key shown in the review to the native host. Click **Choose history files…** and select that profile's `.db` file. For a live WAL database, select the exact adjacent `.db-wal` and `.db-shm` files together with it. Folders, symlinks, unrelated files and oversized sources are rejected. A filesystem path does not automatically identify the Safari profile.
+8. The app does **not** request Full Disk Access. If macOS denies live history access, select a consistent standalone SQLite backup instead. Do not copy a live database and its sidecars one after another. This release's live selected-file workflow still needs a manual Safari smoke test on the target Mac; see [VALIDATION.txt](VALIDATION.txt).
 9. Click **Read History & Publish Summary** in the host, then **Scan cookies & history** in Safari.
 10. Review trusted rules, adjust the visit limit, and select sites. To delete, select only eligible Rarely visited sites, acknowledge the profile/trust check, inspect the deletion review and explicitly confirm. Keep the tab open until results appear.
 
-Only one manually bound profile summary is retained at a time. History expires for cleanup after 24 hours. Publish fresh history and scan again when it expires. The host can close after publication and remembers the last successful source/profile pair. **Forget Summary** removes shared evidence and publication status. Trust settings remain in extension-local storage.
+For an upgrade from 0.1, choose the source files again: old path-only preferences do not grant access. The old plaintext shared summary is retired during host startup; publish a new encrypted summary. Revoke the previous app's Full Disk Access grant in System Settings after switching to this build. No new FDA grant is needed.
+
+Only one manually bound profile summary is retained at a time. History expires for cleanup after 24 hours and the encrypted summary is removed on the next read. Publish fresh history and scan again when it expires. The host can close after publication and remembers the last successful source/profile pair. **Forget Summary** removes shared evidence and publication status. **Forget Source Access** removes saved bookmarks separately. Trust settings remain in extension-local storage.
 
 For command-line builds with Xcode selected:
 
 ```sh
 xcodebuild -project SafariCookieAuditor.xcodeproj \
-  -scheme SafariCookieAuditor -configuration Debug \
+  -scheme SafariCookieAuditor -configuration Release \
   -destination 'platform=macOS' build
 ```
 
 If Xcode is installed elsewhere, set `DEVELOPER_DIR` to that Xcode application's `Contents/Developer` directory for the command.
+
+## Private activity and recovery
+
+Every application data operation goes through an audit gateway: its intent must be durably recorded before sensitive I/O begins, and its outcome must be recorded before success returns. Audit failure blocks further work. Cookie values, cookie names/paths and full history URLs are excluded from records; typed local domain labels are encrypted. Reads, writes, skipped lookups, policy changes, permissions and workflow transitions are traceable by operation/session/run IDs.
+
+Open **Activity & recovery** in the review for recorded outcomes, older pages, redacted export, completed-record clearing and retention (1–365 days; default 30). The host also has **Show Activity**. An interrupted removal blocks another deletion until a fresh scan and explicit acknowledgment; recovery never retries the removal or claims it succeeded. Clearing/retention preserves unfinished operations. Export displays the current page as redacted text for deliberate copying.
+
+Summary/status files and saved source grants are also encrypted, with keys in the shared local Keychain group. Activity and private file creation use restrictive permissions. [SECURITY.md](SECURITY.md) documents the implemented plan, operation coverage, bootstrap exceptions, remaining limits and verification steps. This is application-level traceability, not an independent record of every Safari or macOS syscall.
 
 ## Cleanup safeguards and limitations
 
@@ -110,6 +124,7 @@ Select sites and click **Check selected cookie lookups**. This read-only action 
 Run JavaScript tests:
 
 ```sh
+npm ci --ignore-scripts
 npm test
 ```
 

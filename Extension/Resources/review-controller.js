@@ -12,11 +12,12 @@ export class ReviewController {
   get state() { return project(this.#machine); }
   get disposed() { return this.#machine.kind==='closed'; }
   get isMutating() { return ['saving','deleting','reconciling'].includes(this.state.phase); }
-  id() { return `${this.now()}-${++this.sequence}`; }
+  id() { return crypto.randomUUID(); }
   send(event) {
     const next=transition(this.#machine,event,this.psl);
     if(next===this.#machine) return;
     this.#machine=next;
+    if(event.type!=='auditUnavailable') this.gateway.audit?.note('uiIntent',{intent:event.type,code:next.kind,...(event.result?.code?{code:event.result.code}:{}),...(/^[a-z0-9.-]+$/.test(event.result?.domain??'')?{domain:event.result.domain.replace(/^\./,'')}:{})});
     if(!this.disposed) this.onChange(this.state);
     this.scheduleExpiry();
   }
@@ -37,6 +38,7 @@ export class ReviewController {
   intent(type,payload={}) {
     this.checkFreshness();
     const allowed=can(this.#machine,type);
+    this.gateway.audit?.note('uiIntent',{intent:type,code:allowed?'accepted':'denied',...(type==='select'?{domain:payload.site}:{})});
     this.send({type,...payload});
     return allowed;
   }
@@ -45,15 +47,17 @@ export class ReviewController {
     if(inspection && Object.entries(changes).every(([key,change])=>JSON.stringify(change.newValue)===JSON.stringify(inspection.raw[key]))) return;
     this.send({type:'settingsChanged',message:'Saved settings changed. Reload before continuing; the previous view is retained.'});
   }
+  auditRecovery(pending) {this.send({type:"auditRecoveryChanged",pending});}
   async initialize() {
-    this.unsubscribe=this.settings.subscribe(changes=>this.settingsChanged(changes));
+    if(this.gateway.audit){this.gateway.audit.onBlocked=()=>{this.unsubscribe?.();this.unsubscribeCookies?.();this.unsubscribePermissions?.();this.send({type:"auditUnavailable"});};this.auditRecovery(this.gateway.audit.pending.length>0);await this.gateway.audit.flush();}
+    this.unsubscribe=await this.settings.subscribe(changes=>this.settingsChanged(changes));
     // Cookie notifications during our own batch are reconciled by its mandatory
     // final inventory read. They must not cancel the remove that produced them.
-    this.unsubscribeCookies=this.gateway.watchCookies?.(()=>{
+    this.unsubscribeCookies=await this.gateway.watchCookies?.(()=>{
       if(!['deleting','reconciling','scanning'].includes(this.state.phase))
         this.send({type:'cookieInventoryChanged',message:'Safari cookies changed. Scan again before deletion; the previous inventory is retained.'});
     });
-    this.unsubscribePermissions=this.gateway.watchPermissions?.(()=>this.send({type:'contextInvalidated',message:'Website permissions changed. Scan again before deletion.'}));
+    this.unsubscribePermissions=await this.gateway.watchPermissions?.(()=>this.send({type:'contextInvalidated',message:'Website permissions changed. Scan again before deletion.'}));
     await this.scan();
   }
   dispose() { this.send({type:'pageDestroyed'}); clearTimeout(this.expiryTimer); this.unsubscribe?.(); this.unsubscribeCookies?.(); this.unsubscribePermissions?.(); }
@@ -103,7 +107,7 @@ export class ReviewController {
     }
     this.send({type:reconcile?'inventoryRefreshed':'scanCompleted',id,payload,now:this.now()});
   }
-  async scan(successMessage) { const id=this.id();if(this.intent('scan',{id})) await this.load(id,false,successMessage); }
+  async scan(successMessage) { const id=this.id();this.gateway.audit?.bind({runID:id});if(this.intent('scan',{id})) await this.load(id,false,successMessage); }
   canReviewDeletion() { this.checkFreshness();const s=this.state;return !s.busy&&!s.dirty&&!s.limitDirty&&s.scanReady; }
   editTrusted(value) { this.intent('editTrusted',{value}); }
   editLimit(value) { this.intent('editLimit',{value}); }
@@ -115,6 +119,7 @@ export class ReviewController {
   present(type,payload) { this.intent(type,payload); }
   async save(type,action,message) {
     const id=this.id(),wasValid=!!this.state.settings;
+    this.gateway.audit?.bind({runID:id,snapshotID:this.#machine.data.evidence?.scan.snapshot.id});
     if(!this.intent(type,{id})) return;
     try {
       const inspection=await action({onLock:()=>this.send({type:'saveLockGranted',id}),onPending:()=>this.send({type:'pendingNotice',id,message:'Safari is still saving. Keep this tab open; other changes and cleanup wait for the result.'})});
@@ -138,8 +143,10 @@ export class ReviewController {
   review() { this.intent('reviewDeletion'); }
   async confirm() {
     const id=this.id();
+    this.gateway.audit?.bind({runID:id,snapshotID:this.#machine.data.plan?.snapshotID});
     if(!this.intent('confirmDeletion',{id,now:this.now()})) return;
     const approved=this.#machine.data.plan;
+    this.gateway.audit?.bind({runID:id,snapshotID:approved.snapshotID??approved.snapshot?.id});
     const timer=setTimeout(()=>this.send({type:'pendingNotice',id,message:'Safari is still processing cleanup. Keep this tab open; no retry will be made.'}),this.pendingMilliseconds);
     const assertCurrent=()=>{
       this.checkFreshness();
@@ -151,7 +158,7 @@ export class ReviewController {
     try {
       await this.locks.run('cleanup',async()=>{
         assertCurrent();this.send({type:'cleanupLockGranted',id});
-        await executePlan({api:this.gateway.cookies,plan:approved.cookies,
+        await executePlan({api:this.gateway.cookies,plan:approved.cookies,assertCurrent,
           onEvent:event=>this.send({...event,id}),authorize:async cookie=>{
             assertCurrent();await this.gateway.permission();
             const [settings,{snapshot,profileID}]=await Promise.all([this.settings.read(),this.gateway.history()]);

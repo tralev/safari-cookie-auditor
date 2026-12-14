@@ -13,6 +13,7 @@
 <key>LSMinimumSystemVersion</key><string>$(MACOSX_DEPLOYMENT_TARGET)</string>
 <key>NSPrincipalClass</key><string>NSApplication</string>
 <key>NSHighResolutionCapable</key><true/>
+<key>AuditKeychainGroup</key><string>$(AppIdentifierPrefix)$(AUDIT_BUNDLE_ID)</string>
 <key>AuditAppGroup</key><string>$(AUDIT_APP_GROUP)</string>
 <key>AuditExtensionID</key><string>$(AUDIT_BUNDLE_ID).Extension</string>
 </dict></plist>

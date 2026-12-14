@@ -6,6 +6,10 @@ import {SettingsStore} from "../Extension/Resources/settings.js";
 import {ReviewController} from "../Extension/Resources/review-controller.js";
 import {ReviewLocks} from "../Extension/Resources/coordination.js";
 import {SafariGateway, bounded} from "../Extension/Resources/safari.js";
+class TestGateway extends SafariGateway {
+  constructor(api){super(api,{state:'ready',pending:[],onBlocked:()=>{},flush:async()=>{},note:()=>{},bind:()=>{},run:async(_op,_ctx,body)=>body(),request:()=>api.runtime.sendNativeMessage()});}
+}
+
 import {executePlan} from "../Extension/Resources/cleanup.js";
 
 const psl = new PublicSuffixList(readFileSync(new URL("../Extension/Resources/public_suffix_list.dat", import.meta.url), "utf8"));
@@ -133,7 +137,7 @@ test("waiting lock times out without executing the queued operation",async()=>{
   await assert.rejects(locks.run("cleanup",()=>assert.fail()),/Another review tab/);
 });
 test("I/O adapter strips values before exposing cookies",async()=>{
-  const gateway=new SafariGateway({cookies:{getAll:async()=>[{...cookie(),value:"synthetic secret"}]}});
+  const gateway=new TestGateway({cookies:{getAll:async()=>[{...cookie(),value:"synthetic secret"}]}});
   assert.equal("value" in (await gateway.cookies.getAll({}))[0],false);
 });
 test("a stalled API request is bounded, without retry",async()=>{
@@ -147,7 +151,7 @@ test("snapshot validators reject array dictionaries and absent profile identitie
 test("stale history preserves the supplied profile in the gateway and review controller",async()=>{
   const profileID="A229B8AC-C910-4DD1-884E-C14795D84E8C";
   const reply={protocolVersion:1,ok:true,historyStatus:"ready",profileID,snapshot:{...snapshot(),profileID,generatedAt:Date.now()-86_400_001}};
-  const gateway=new SafariGateway({permissions:{contains:async()=>true},cookies:{getAll:async()=>[cookie()],remove:async()=>assert.fail()},runtime:{sendNativeMessage:async()=>reply}});
+  const gateway=new TestGateway({permissions:{contains:async()=>true},cookies:{getAll:async()=>[cookie()],remove:async()=>assert.fail()},runtime:{sendNativeMessage:async()=>reply}});
   await assert.rejects(gateway.history(),error=>error.profileID===profileID && error.code==="history-stale");
   const f=fixture();f.controller.gateway=gateway;await f.controller.initialize();
   assert.equal(f.controller.state.profileID,profileID);assert.ok(f.controller.state.scan);assert.equal(f.controller.canReviewDeletion(),false);
@@ -156,12 +160,12 @@ test("stale history preserves the supplied profile in the gateway and review con
 test("malformed native payload retains profile context and rejects unsupported protocol versions",async()=>{
   const profileID="default";
   for(const patch of [{snapshot:{...snapshot(),hosts:[]}},{protocolVersion:2}]){
-    const gateway=new SafariGateway({runtime:{sendNativeMessage:async()=>({ok:true,profileID,snapshot:snapshot(),...patch})}});
+    const gateway=new TestGateway({runtime:{sendNativeMessage:async()=>({ok:true,profileID,snapshot:snapshot(),...patch})}});
     await assert.rejects(gateway.history({allowStale:true}),error=>error.profileID===profileID);
   }
 });
 test("native failed publication exposes prior evidence only for inspection",async()=>{
-  const gateway=new SafariGateway({runtime:{sendNativeMessage:async()=>({protocolVersion:1,ok:false,profileID:"default",historyStatus:"failed",snapshot:snapshot(),error:"Refresh failed"})}});
+  const gateway=new TestGateway({runtime:{sendNativeMessage:async()=>({protocolVersion:1,ok:false,profileID:"default",historyStatus:"failed",snapshot:snapshot(),error:"Refresh failed"})}});
   assert.equal((await gateway.history({allowStale:true})).status,"failed");
   await assert.rejects(gateway.history(),/Refresh failed/);
 });
@@ -214,7 +218,7 @@ test("pending writes retain their lock past the UI notice; later trust additions
   const f=fixture(),hold=deferred(),started=deferred(),noticed=deferred();await f.controller.initialize();
   const originalSet=f.storage.set;let calls=0;
   f.storage.set=async patch=>{if(calls++===0){started.resolve();await hold.promise;}await originalSet(patch);};
-  f.settings.storage=new SafariGateway({storage:{local:f.storage}}).storage;
+  f.settings.storage=new TestGateway({storage:{local:f.storage}}).storage;
   f.settings.pendingMilliseconds=5;
   f.controller.onChange=s=>{if(s.message.includes("still saving"))noticed.resolve();};
   f.controller.select("rare.test",true);const first=f.controller.trustSelected();await started.promise;
@@ -228,7 +232,7 @@ test("pending writes retain their lock past the UI notice; later trust additions
 });
 test("the Safari adapter exposes actual storage mutation completion to its lock owner",async()=>{
   const hold=deferred();let committed=false;
-  const gateway=new SafariGateway({storage:{local:{set:async()=>{await hold.promise;committed=true;}}}});
+  const gateway=new TestGateway({storage:{local:{set:async()=>{await hold.promise;committed=true;}}}});
   let completed=false;const task=gateway.storage.set({visitLimit:1}).then(()=>{completed=true;});
   await Promise.resolve();assert.equal(completed,false);hold.resolve();await task;assert.equal(committed,true);
 });
@@ -324,7 +328,7 @@ test('own cookie notifications do not cancel removal; idle notifications revoke 
   await f.controller.scan();f.controller.select('rare.test',true);f.controller.acknowledge(true);f.controller.review();await f.controller.confirm();assert.equal(f.controller.state.results.items[0].status,'removed');
 });
 test('contradictory failed native reply cannot mark evidence ready',async()=>{
-  const gateway=new SafariGateway({runtime:{sendNativeMessage:async()=>({ok:false,historyStatus:'ready',profileID:'default',snapshot:snapshot()})}});
+  const gateway=new TestGateway({runtime:{sendNativeMessage:async()=>({ok:false,historyStatus:'ready',profileID:'default',snapshot:snapshot()})}});
   assert.equal((await gateway.history({allowStale:true})).status,'unavailable');
 });
 test('broad verification prevents a URL lookup discrepancy from claiming successful removal',async()=>{

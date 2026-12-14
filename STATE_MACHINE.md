@@ -56,7 +56,7 @@ The diagram is a readable main path. `STATES`, `INTENTS`, `can()` and `transitio
 are authoritative for the complete guarded graph, including editing both fields,
 repair, unsupported-only selection, missing evidence, failures and closing.
 `Tests/machine-fixtures.js` reaches every declared state through real transitions.
-`Tests/machine.test.js` executes all 600 state/intent pairs and verifies invariants,
+`Tests/machine.test.js` executes all 620 state/intent pairs and verifies invariants,
 UI guard agreement, stale callback rejection and restricted deletion entry.
 
 Important rules:
@@ -82,7 +82,7 @@ Important rules:
   starts a fresh scan. No automatic mutation retries are scheduled.
 
 The native host uses `Host/HostWorkflow.swift`: ready, choosingSource, publishing,
-published, failed, forgetting, forgotten, closed. Controls and handler guards use
+published, failed, forgetting, forgotten, auditBlocked, closed. Controls and handler guards use
 the same allowed intents. Operation IDs reject late completions; close/quit waits
 for an active publication. The existing separate shared-publication record in
 `Shared/HistorySnapshot.swift` remains the durable bridge: publishing / ready /
@@ -97,3 +97,26 @@ metadata, counts, identities and differing field names; never cookie values.
 Cleanup records lookup-empty, lookup-ambiguous or metadata-changed distinctly.
 An exact target remains mandatory; no weaker API fallback is used. Removal must
 be absent from both targeted lookup and broad inventory before being verified.
+
+## Audit lifecycle
+
+The separate `AuditClient` lifecycle (`opening`, `ready`, `blocked`) composes with the review graph. `auditUnavailable` moves any live review state to `auditBlocked`, revokes approval and stops subscriptions. A page reload may restore recording, but it does not replay a mutation. `auditNeedsRecovery` independently blocks deletion entry when this profile has unfinished removal intents.
+
+```mermaid
+stateDiagram-v2
+  [*] --> opening
+  opening --> ready: native journal available
+  opening --> blocked: journal or key unavailable
+  ready --> recordingIntent: user requests data operation
+  recordingIntent --> performing: intent committed and authority rechecked
+  recordingIntent --> blocked: append failed
+  performing --> recordingOutcome: API settles
+  recordingOutcome --> ready: outcome committed
+  recordingOutcome --> blocked: append failed / retain uncertainty
+  performing --> unknown: page or process terminated
+  unknown --> ready: reopen, scan, explicitly acknowledge uncertainty
+```
+
+`performing` and recording states above describe per-operation lifecycle; concurrent reads retain separate operation IDs. A pending removal is represented durably in SQLite. Recovery holds the cleanup Web Lock, requires fresh evidence, records an unknown outcome and performs no removal. The audit gate repeats asynchronous authorization and a final synchronous state guard immediately before Safari's removal call; logging latency cannot preserve stale deletion approval. A late read completion may still record its result after the caller times out.
+
+The native host also enters `auditBlocked` on journal failure. The user can close it and restore storage/key access; no operation silently falls back to unlogged I/O. Source/publication and activity operations remain separately recorded. Cookie API effects and native journal commits cannot form one atomic transaction.
