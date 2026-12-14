@@ -41,7 +41,8 @@ final class HostDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NST
         let title = label("Safari Cookie Auditor"); title.font = .systemFont(ofSize:28,weight:.bold); stack.addArrangedSubview(title)
         stack.addArrangedSubview(label("1. Enable the Safari extension, open its review and copy the profile key."))
         stack.addArrangedSubview(button("Open Safari Extension Settings",#selector(extensionSettings)))
-        stack.addArrangedSubview(label("2. Choose one history .db file. For a live WAL database, select its adjacent -wal and -shm files together as well. Access is read-only and limited to the files you select."))
+        let sourceHelp = label("2. Choose your Safari history files (read-only).\nUsual folder: ~/Library/Safari/\nSelect History.db, History.db-wal and History.db-shm together. Do not select History.db-lock. For a standalone SQLite backup, select only its .db file.\nIn the file picker, press ⇧⌘G (Shift–Command–G), paste the folder path, then press Return. Command-click to select the three files.\nFor a different Safari profile, choose that profile’s history database.")
+        sourceHelp.isSelectable = true; stack.addArrangedSubview(sourceHelp)
         stack.addArrangedSubview(button("Choose history files…",#selector(chooseSource)))
         sourceLabel.isSelectable = true; stack.addArrangedSubview(sourceLabel)
         stack.addArrangedSubview(label("If macOS denies live history access, use a consistent standalone SQLite backup. Do not copy a live database and its sidecars separately. Full Disk Access is not needed by this app."))
@@ -62,7 +63,15 @@ final class HostDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NST
     private func recordIntent(_ intent:String) { do { try requireAudit().note(.uiIntent,context:.init(intent:intent)) } catch { fail(error) } }
     private func requireAudit() throws -> AuditStore { guard let audit, !audit.blocked, workflow.state != .auditBlocked else { throw AuditFailure.unavailable }; return audit }
     private func fail(_ error:Error) { status.stringValue = error.localizedDescription; if error is AuditFailure || audit?.blocked == true { workflow.blockAudit() }; renderControls() }
-    private func renderControls() { buttons.forEach {$0.isEnabled = !workflow.busy && workflow.state != .closed && workflow.state != .auditBlocked}; profile.isEnabled = workflow.allows(.edit) }
+    private func renderControls() {
+        buttons.forEach {$0.isEnabled = !workflow.busy && workflow.state != .closed && workflow.state != .auditBlocked}
+        profile.isEnabled = workflow.allows(.edit)
+        // Keep instructions and a selected source's paths visible on this fixed-width form.
+        if let stack = window?.contentView?.subviews.first as? NSStackView {
+            window.contentView?.layoutSubtreeIfNeeded()
+            window.setContentSize(NSSize(width:740,height:max(650,stack.fittingSize.height + 48)))
+        }
+    }
     private func label(_ text:String) -> NSTextField { let field = NSTextField(wrappingLabelWithString:text); field.widthAnchor.constraint(equalToConstant:690).isActive = true; return field }
     private func button(_ title:String,_ action:Selector) -> NSButton { let button = NSButton(title:title,target:self,action:action); buttons.append(button); return button }
     private func installMenu() {
@@ -83,14 +92,17 @@ final class HostDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NST
         let id = UUID(); guard workflow.begin(.chooseSource,id:id) else { return }; renderControls()
         do {
             let journal = try requireAudit()
-            let selected: HistorySourceAccess? = try journal.perform(.sourceGrant) {
+            let selected: (access: HistorySourceAccess, paths: [String])? = try journal.perform(.sourceGrant) {
                 let panel = NSOpenPanel(); panel.canChooseDirectories = false; panel.canChooseFiles = true; panel.allowsMultipleSelection = true
                 panel.message = "Select one .db file, plus its exact -wal and -shm sidecars for a WAL database. No folders."
                 guard panel.runModal() == .OK else { return nil }
                 defer { for url in panel.urls { url.stopAccessingSecurityScopedResource() } }
-                return try HistorySourceAccess.capture(panel.urls,profileID:profile.stringValue)
+                return (try HistorySourceAccess.capture(panel.urls,profileID:profile.stringValue), panel.urls.map { ($0.path as NSString).abbreviatingWithTildeInPath }.sorted())
             }
-            if let selected { source = selected; sourceLabel.stringValue = "Access to \(selected.bookmarks.count) selected files. Publish successfully to remember this choice." }
+            if let selected {
+                source = selected.access
+                sourceLabel.stringValue = "Selected files (read-only):\n" + selected.paths.joined(separator:"\n")
+            }
             workflow.complete(id,succeeded:true)
         } catch { workflow.complete(id,succeeded:false); fail(error) }
         renderControls()

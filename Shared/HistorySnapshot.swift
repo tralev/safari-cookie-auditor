@@ -169,8 +169,13 @@ extension SnapshotStore {
             }
             return HistoryReply(profileID: profileID, ok: true, historyStatus: "ready", snapshot: snapshot, error: nil)
         } catch {
+            // A missing/unreadable summary is not a failure of the activity
+            // journal. PrivateFiles is shared with the journal, so its storage
+            // errors must be translated at this history-response boundary.
+            let message = (error as? AuditError)?.localizedDescription
+                ?? "History summary is missing, unreadable, or invalid."
             return HistoryReply(profileID: profileID, ok: false, historyStatus: "unavailable", snapshot: nil,
-                error: "\(error.localizedDescription) Open the Mac app to publish a summary.")
+                error: "\(message) Open the Mac app to publish a summary.")
         }
     }
 

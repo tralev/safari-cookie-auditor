@@ -74,3 +74,23 @@ Security refactor, 2026-12-14:
 - Apple's system SQLite in this environment does not expose a hard heap-limit
   pragma. Input/row/time/text caps and monitored SQLite memory usage are used;
   they are not described as an OS-enforced per-allocation memory limit.
+
+Live follow-up, 2026-12-14:
+- Rebuilt and launched the Release app from the user's Xcode project. The user
+  revoked Full Disk Access and restarted the app before the selected-file test.
+- After reinstalling the current extension, the trusted rules remained present.
+  The shared Activity view showed both native-host and Safari-extension records.
+- The user granted access to History.db and its exact WAL/SHM sidecars through
+  the file picker. Publication succeeded, and Safari scanned and populated all
+  three groups with no selected sites. No cookie removals were performed.
+- After rebuilding and restarting the host, the saved grants were restored and
+  another publication succeeded without selecting the files again. The updated
+  native layout was visually checked; the rebuilt app passed strict/deep
+  signature verification. Only the current extension remained registered.
+- Added visible source-location and file-selection instructions, with the paths
+  of newly selected files shown locally. Missing/corrupt summaries now report a
+  history problem instead of falsely claiming that activity recording failed.
+- Swift security/history/workflow tests, native-response contracts and both
+  target typechecks passed, including a new regression for the misleading error.
+- This does not establish sibling-read/write denial, all Safari profiles,
+  bookmark restoration after moving files, or live deletion/recovery behavior.
