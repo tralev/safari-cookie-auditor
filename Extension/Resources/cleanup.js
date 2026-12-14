@@ -27,7 +27,7 @@ export async function diagnoseCookies(api,expectedCookies) {
   return results.map(result=>{
     const broadAfter=after.filter(c=>identity(c)===identity(result.expected));
     const stable=result.broadBefore?.length===1 && broadAfter.length===1 && fingerprint(result.broadBefore[0])===fingerprint(broadAfter[0]);
-    const diagnosis=result.code==='lookup-empty'&&stable?'Stable cookie in broad inventory, absent from URL lookup. Safari cannot safely target this cookie with the documented URL removal API.'
+    const diagnosis=result.code==='lookup-empty'&&stable?'Stable cookie in broad inventory, absent from URL lookup. Safari did not return a URL target for this cookie.'
       :!stable?'Cookie inventory changed or the cookie disappeared during the check. Scan again.':result.reason;
     return {...result,broadAfter,stable,diagnosis};
   });

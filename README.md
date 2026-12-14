@@ -119,6 +119,8 @@ Select sites and click **Check selected cookie lookups**. This read-only action 
 
 `lookup-empty`, `lookup-ambiguous` and `metadata-changed` are distinct outcomes. Safari has been observed returning a stable cookie in broad inventory while omitting it from URL-filtered queries. The prototype keeps its exact-target guard in that situation; it does not claim successful deletion or silently weaken the check. The underlying Safari implementation cause is not established by this observation.
 
+For a stable empty URL lookup, the diagnostic report shows manual-removal instructions beside that cookie. A cleanup result skipped for `lookup-empty` also shows them: use **Safari → Settings → Privacy → Manage Website Data**, search for the cookie’s domain, select the matching website and click **Remove**. Safari removes that website’s cookies and other website data, and may sign you out. Close its tabs first to reduce cookie recreation, then scan again in Cookie Auditor. The app does not open Settings or perform this broader removal automatically. See [Apple’s instructions](https://support.apple.com/guide/safari/manage-cookies-sfri11471/mac).
+
 ## Tests
 
 Run JavaScript tests:

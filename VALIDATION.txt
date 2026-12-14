@@ -94,3 +94,24 @@ Live follow-up, 2026-12-14:
   target typechecks passed, including a new regression for the misleading error.
 - This does not establish sibling-read/write denial, all Safari profiles,
   bookmark restoration after moving files, or live deletion/recovery behavior.
+
+Manual-removal guidance and open-site investigation, 2026-12-14:
+- 107 JavaScript tests passed. New DOM regressions cover manual Safari guidance
+  for stable empty URL lookups and skipped cleanup, broader website-data scope,
+  safe text rendering, and absence of advice on successful/changed lookups.
+- The exact-target removal guard is unchanged. The guidance is presentation
+  only: it does not open Settings, add permissions, or remove website data.
+- The signed Release build succeeded; strict/deep signature verification passed.
+  Both changed JavaScript resources in the installed bundle match the source.
+- On Safari 27.2 / macOS 27.2.1, the two previously failing cf_clearance cookies
+  were visible by name/store but absent from URL queries before and while their
+  websites were open. The visits renewed their expiry dates and created two
+  PHPSESSID cookies; both new session cookies had exact URL lookup matches.
+- The temporary site tabs were closed after the test. No cookie-removal calls
+  were made. The test establishes that opening these sites did not repair the
+  lookup; it does not establish partition keys or prove removal succeeds for
+  cookies whose lookup is exact.
+- Live installed-extension check passed after reopening the review: both stable
+  cf_clearance URL mismatches showed domain-specific manual-removal instructions,
+  including the broader website-data scope and sign-out warning. The two exact
+  PHPSESSID matches did not show that advice. Only read-only diagnostics ran.

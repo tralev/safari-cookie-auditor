@@ -162,10 +162,17 @@ export class ReviewView {
     if(this.lastDiagnostics===results) return;
     this.lastDiagnostics=results;
     this.el("diagnosticRows").replaceChildren(...(results??[]).map(r=>{
-      const li=this.node('li',`${r.expected.domain} / ${r.expected.name}: ${r.code} — ${r.diagnosis}. Broad before/after: ${r.broadBefore?.length??0}/${r.broadAfter?.length??0}; URL/name/store: ${r.matchCount??'failed'}; name/store: ${r.byName?.length??0}; URL/store: ${r.urlOnly?.length??0}.`);
+      const li=this.node('li',`${r.expected.domain} / ${r.expected.name}: ${r.code} — ${r.diagnosis} Broad before/after: ${r.broadBefore?.length??0}/${r.broadAfter?.length??0}; URL/name/store: ${r.matchCount??'failed'}; name/store: ${r.byName?.length??0}; URL/store: ${r.urlOnly?.length??0}.`);
+      if(r.code==='lookup-empty' && r.stable) li.append(this.manualRemovalHelp(r.expected.domain));
       const details=this.node('details'),summary=this.node('summary','Metadata details'),pre=this.node('pre',JSON.stringify(r,null,2));
       details.append(summary,pre);li.append(details);return li;
     }));
+  }
+  manualRemovalHelp(domain) {
+    const host=domain.replace(/^\./u,'');
+    const help=this.node('p',`You can remove this cookie manually in Safari → Settings → Privacy → Manage Website Data. Search for “${host}”, select the matching website, then click Remove. This removes that website’s cookies and other website data, and may sign you out. Close its tabs first to reduce cookie recreation, then scan again in Cookie Auditor.`);
+    help.className='manual-removal-help';
+    return help;
   }
   renderResults(results) {
     this.el("results").hidden=!results;
@@ -173,6 +180,10 @@ export class ReviewView {
     this.lastResults=results;
     const removed=results.items.filter(result=>result.status==="removed").length;
     this.text(this.el("resultSummary"),`Run ${results.id} · ${new Date(results.startedAt).toLocaleString()} · profile ${results.profileID} · ${results.sites.join(", ")} · ${results.status}. Inventory: ${results.inventory}. ${results.error ?? ""} ${removed} removals verified out of ${results.selectedCount} candidates. ${results.excludedCount ?? 0} known exclusions. ${results.items.length} results recorded; unprocessed cookies were not attempted.`);
-    this.el("resultRows").replaceChildren(...results.items.map(r=>this.node("li",`${r.domain} / ${r.name}: ${r.status} [${r.code}] — ${r.reason}`)));
+    this.el("resultRows").replaceChildren(...results.items.map(r=>{
+      const li=this.node("li",`${r.domain} / ${r.name}: ${r.status} [${r.code}] — ${r.reason}`);
+      if(r.status==='skipped' && r.code==='lookup-empty') li.append(this.manualRemovalHelp(r.domain));
+      return li;
+    }));
   }
 }
